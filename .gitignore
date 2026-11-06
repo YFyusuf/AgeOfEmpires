@@ -28,3 +28,6 @@ desktop.ini
 
 # Unity crash reports
 sysinfo.txt
+
+# TextMesh Pro sample assets
+/Assets/TextMesh Pro/Examples & Extras/

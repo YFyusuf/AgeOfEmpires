@@ -1,0 +1,150 @@
+
+using UnityEngine;
+using System.Collections;
+
+public class Building : MonoBehaviour
+{
+    [Header("Building Settings")]
+    public string buildingName;
+    public bool grantsPopulationCapacity = false;
+    public ResourceType costType = ResourceType.Wood;
+    public int buildCost = 100;
+    public float buildTime = 10f;
+
+    [Header("Construction")]
+    public bool isBuilt = true;
+    public bool constructionStarted = false;
+
+    private Renderer[] visualRenderers;
+    private Vector3 originalScale;
+    private Coroutine constructionAnimation;
+    private bool populationCapacityGranted;
+
+    void Awake()
+    {
+        visualRenderers = GetComponentsInChildren<Renderer>(true);
+        originalScale = transform.localScale;
+
+        if (!isBuilt)
+        {
+            foreach (Renderer visual in visualRenderers)
+                visual.enabled = false;
+        }
+    }
+
+    public Bounds GetVisualBounds()
+    {
+        Bounds bounds = new Bounds(transform.position, Vector3.zero);
+        bool hasBounds = false;
+
+        foreach (Renderer visual in visualRenderers)
+        {
+            if (visual == null) continue;
+            if (!hasBounds)
+            {
+                bounds = visual.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(visual.bounds);
+            }
+        }
+
+        return bounds;
+    }
+
+    public void BeginConstructionAnimation()
+    {
+        if (constructionAnimation != null)
+            StopCoroutine(constructionAnimation);
+
+        foreach (Renderer visual in visualRenderers)
+            if (visual != null) visual.enabled = true;
+
+        transform.localScale = originalScale * 0.08f;
+        constructionAnimation = StartCoroutine(AnimateConstruction());
+    }
+
+    IEnumerator AnimateConstruction()
+    {
+        float duration = Mathf.Max(0.1f, buildTime);
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(elapsed / duration);
+            float easedProgress = 1f - Mathf.Pow(1f - progress, 3f);
+            transform.localScale = Vector3.Lerp(originalScale * 0.08f, originalScale, easedProgress);
+            yield return null;
+        }
+
+        transform.localScale = originalScale;
+        constructionAnimation = null;
+    }
+
+    public bool CanBuild()
+    {
+        if (ResourceManager.Instance == null)
+            return false;
+
+        switch (costType)
+        {
+            case ResourceType.Wood:
+                return ResourceManager.Instance.wood >= buildCost;
+
+            case ResourceType.Stone:
+                return ResourceManager.Instance.stone >= buildCost;
+
+            case ResourceType.Gold:
+                return ResourceManager.Instance.gold >= buildCost;
+
+            case ResourceType.Food:
+                return ResourceManager.Instance.food >= buildCost;
+
+            default:
+                return false;
+        }
+    }
+
+    public bool StartConstruction()
+    {
+        if (isBuilt || constructionStarted || !CanBuild())
+            return false;
+
+        if (!ResourceManager.Instance.SpendResource(costType, buildCost))
+            return false;
+
+        constructionStarted = true;
+        return true;
+    }
+
+    public void CompleteConstruction()
+    {
+        Debug.Log("CompleteConstruction çaðrýldý: " + buildingName);
+    Debug.Log("isBuilt: " + isBuilt);
+    Debug.Log("grantsPopulationCapacity: " + grantsPopulationCapacity);
+        if (isBuilt) return;
+
+        if (constructionAnimation != null)
+        {
+            StopCoroutine(constructionAnimation);
+            constructionAnimation = null;
+        }
+        transform.localScale = originalScale;
+        foreach (Renderer visual in visualRenderers)
+            if (visual != null) visual.enabled = true;
+        isBuilt = true;
+        constructionStarted = false;
+        if (grantsPopulationCapacity &&
+    !populationCapacityGranted &&
+    ResourceManager.Instance != null)
+        {
+            ResourceManager.Instance.IncreasePopulationCapacity(
+                ResourceManager.Instance.populationPerHouse);
+            populationCapacityGranted = true;
+        }
+        Debug.Log(buildingName + " construction completed!");
+    }
+}

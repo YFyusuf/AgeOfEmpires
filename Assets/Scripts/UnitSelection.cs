@@ -12,6 +12,12 @@ public class UnitSelection : MonoBehaviour
 
     public bool IsSelected { get; private set; }
 
+    void OnEnable()
+    {
+        if (ResourceManager.Instance != null)
+            ResourceManager.Instance.RegisterUnit(this);
+    }
+
     void Start()
     {
         if (ringPrefab != null)
@@ -63,5 +69,7 @@ public class UnitSelection : MonoBehaviour
     void OnDestroy()
     {
         SelectedUnits.Remove(this);
+        if (ResourceManager.Instance != null)
+            ResourceManager.Instance.UnregisterUnit(this);
     }
 }
