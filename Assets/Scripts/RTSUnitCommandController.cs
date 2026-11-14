@@ -42,6 +42,9 @@ public class RTSUnitCommandController : MonoBehaviour
         ResourceNode resource =
             hit.collider.GetComponentInParent<ResourceNode>();
 
+        UnitHealth target =
+            hit.collider.GetComponentInParent<UnitHealth>();
+
         foreach (UnitSelection unit in UnitSelection.SelectedUnits)
         {
             if (unit == null)
@@ -53,22 +56,49 @@ public class RTSUnitCommandController : MonoBehaviour
             ResourceGathering gathering =
                 unit.GetComponent<ResourceGathering>();
 
+            UnitCombat combat =
+                unit.GetComponent<UnitCombat>();
+
+            UnitTeam myTeam =
+                unit.GetComponent<UnitTeam>();
+
             IUnitCommand command = null;
 
-            if (resource != null && gathering != null)
+            // 1. Attack an enemy.
+            if (target != null &&
+                combat != null &&
+                myTeam != null &&
+                myTeam.IsEnemy(target.GetComponent<UnitTeam>()))
+            {
+                command = new AttackCommand(
+                    movement,
+                    combat,
+                    target
+                );
+            }
+            // 2. Gather resources.
+            else if (resource != null && gathering != null)
             {
                 command = new GatherCommand(
                     gathering,
                     resource
                 );
             }
-            else if (movement != null)
-            {
-                command = new MoveCommand(
-                    movement,
-                    hit.point
-                );
-            }
+            // 3. Move to destination.
+            // 3. Move to destination.
+else if (movement != null)
+{
+    AttackTarget attackTarget =
+        unit.GetComponent<AttackTarget>();
+
+    if (attackTarget != null)
+        attackTarget.CancelAttack();
+
+    command = new MoveCommand(
+        movement,
+        hit.point
+    );
+}
 
             command?.Execute();
         }

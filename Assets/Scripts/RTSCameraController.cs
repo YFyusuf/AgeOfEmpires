@@ -33,17 +33,32 @@ public class RTSCameraController : MonoBehaviour
 
         Vector3 movement = Vector3.zero;
 
-        if (Keyboard.current.wKey.isPressed) movement += forward;
-        if (Keyboard.current.sKey.isPressed) movement -= forward;
-        if (Keyboard.current.dKey.isPressed) movement += right;
-        if (Keyboard.current.aKey.isPressed) movement -= right;
+        if (Keyboard.current.wKey.isPressed)
+            movement += forward;
 
-        transform.position += movement.normalized * moveSpeed * Time.deltaTime;
+        if (Keyboard.current.sKey.isPressed)
+            movement -= forward;
+
+        if (Keyboard.current.dKey.isPressed)
+            movement += right;
+
+        if (Keyboard.current.aKey.isPressed)
+            movement -= right;
+
+        transform.position +=
+            movement.normalized * moveSpeed * Time.deltaTime;
+
+        // Check Shift
+        bool shiftPressed =
+            Keyboard.current.leftShiftKey.isPressed ||
+            Keyboard.current.rightShiftKey.isPressed;
 
         // Left Mouse Drag
-        if (Mouse.current.leftButton.isPressed)
+        // Shift basiliyken kamera suruklenmez.
+        if (Mouse.current.leftButton.isPressed && !shiftPressed)
         {
-            Vector2 mouseDelta = Mouse.current.delta.ReadValue();
+            Vector2 mouseDelta =
+                Mouse.current.delta.ReadValue();
 
             Vector3 dragMovement =
                 (-transform.right * mouseDelta.x
@@ -53,49 +68,65 @@ public class RTSCameraController : MonoBehaviour
         }
 
         // Mouse Zoom Towards Cursor
-        // Mouse Zoom Towards Cursor - Only inside Game view
-Camera cam = Camera.main;
-Vector2 mousePosition = Mouse.current.position.ReadValue();
+        // Only inside Game view
+        Camera cam = Camera.main;
 
-if (cam != null && cam.pixelRect.Contains(mousePosition))
-{
-    float scroll = Mouse.current.scroll.ReadValue().y;
+        Vector2 mousePosition =
+            Mouse.current.position.ReadValue();
 
-    if (Mathf.Abs(scroll) > 0.01f)
-    {
-        Ray ray = cam.ScreenPointToRay(mousePosition);
-
-        Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
-
-        if (groundPlane.Raycast(ray, out float distance))
+        if (cam != null && cam.pixelRect.Contains(mousePosition))
         {
-            Vector3 targetPoint = ray.GetPoint(distance);
+            float scroll =
+                Mouse.current.scroll.ReadValue().y;
 
-            float oldHeight = transform.position.y;
-            float zoomAmount = scroll * zoomSpeed * Time.deltaTime;
+            if (Mathf.Abs(scroll) > 0.01f)
+            {
+                Ray ray =
+                    cam.ScreenPointToRay(mousePosition);
 
-            float newHeight = Mathf.Clamp(
-                oldHeight - zoomAmount,
-                minHeight,
-                maxHeight
-            );
+                Plane groundPlane =
+                    new Plane(Vector3.up, Vector3.zero);
 
-            float actualZoom = oldHeight - newHeight;
+                if (groundPlane.Raycast(ray, out float distance))
+                {
+                    Vector3 targetPoint =
+                        ray.GetPoint(distance);
 
-            Vector3 zoomDirection = targetPoint - transform.position;
+                    float oldHeight =
+                        transform.position.y;
 
-            transform.position +=
-                zoomDirection * (actualZoom / oldHeight);
+                    float zoomAmount =
+                        scroll * zoomSpeed * Time.deltaTime;
+
+                    float newHeight = Mathf.Clamp(
+                        oldHeight - zoomAmount,
+                        minHeight,
+                        maxHeight
+                    );
+
+                    float actualZoom =
+                        oldHeight - newHeight;
+
+                    Vector3 zoomDirection =
+                        targetPoint - transform.position;
+
+                    transform.position +=
+                        zoomDirection * (actualZoom / oldHeight);
+                }
+            }
         }
-    }
-}
 
         // Map Boundaries
         Vector3 pos = transform.position;
 
-        pos.y = Mathf.Clamp(pos.y, minHeight, maxHeight);
-        pos.x = Mathf.Clamp(pos.x, 0f, mapSize);
-        pos.z = Mathf.Clamp(pos.z, 0f, mapSize);
+        pos.y = Mathf.Clamp(
+            pos.y, minHeight, maxHeight);
+
+        pos.x = Mathf.Clamp(
+            pos.x, 0f, mapSize);
+
+        pos.z = Mathf.Clamp(
+            pos.z, 0f, mapSize);
 
         transform.position = pos;
     }

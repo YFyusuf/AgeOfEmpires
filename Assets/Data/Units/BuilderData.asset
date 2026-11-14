@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 529abb43711848841b7031035d48914f, type: 3}
+  m_Name: BuilderData
+  m_EditorClassIdentifier: Assembly-CSharp::UnitData
+  unitName: BuilderData
+  unitPrefab: {fileID: 8766057761689094918, guid: a86f1170f10286a4b83966bfd08c6ad2, type: 3}
+  costType: 0
+  costAmount: 50
+  productionTime: 2
