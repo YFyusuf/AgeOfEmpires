@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 529abb43711848841b7031035d48914f, type: 3}
   m_Name: ArcherData
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
-  unitName: ArcherUnit
+  unitName: Archer
+  displayName: 
   unitPrefab: {fileID: 6186319031399895889, guid: 27f7071fa7ce7ab4396bdc29796ff209, type: 3}
   costType: 0
   costAmount: 75

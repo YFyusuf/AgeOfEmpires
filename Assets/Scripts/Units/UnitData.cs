@@ -10,6 +10,13 @@ public class UnitData : ScriptableObject
     [Header("Unit Information")]
     public string unitName;
 
+    [SerializeField] private string displayName;
+
+    public string DisplayName =>
+        string.IsNullOrWhiteSpace(displayName)
+            ? unitName
+            : displayName;
+
     [Header("Production")]
     public GameObject unitPrefab;
     public ResourceType costType;

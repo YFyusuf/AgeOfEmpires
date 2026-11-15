@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 529abb43711848841b7031035d48914f, type: 3}
   m_Name: SoldierData
   m_EditorClassIdentifier: Assembly-CSharp::UnitData
-  unitName: SoldierUnit
+  unitName: Soldier
+  displayName: 
   unitPrefab: {fileID: 911230325576028666, guid: 57fa5a67277fa95419565f2b837a67c0, type: 3}
   costType: 0
   costAmount: 75

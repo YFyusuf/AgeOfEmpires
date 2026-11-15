@@ -105,7 +105,7 @@ public class ProductionUI : MonoBehaviour
             if (label != null)
             {
                 label.text =
-                    $"{unit.unitName} ({unit.costAmount} {unit.costType})";
+                    $"{unit.DisplayName} ({unit.costAmount} {unit.costType})";
 
                 label.alignment = TextAlignmentOptions.Center;
                 label.enableAutoSizing = true;

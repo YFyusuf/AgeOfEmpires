@@ -1,4 +1,5 @@
 
+using System;
 using UnityEngine;
 
 public class UnitHealth : MonoBehaviour
@@ -7,8 +8,14 @@ public class UnitHealth : MonoBehaviour
 
     private int currentHealth;
 
+    public int MaxHealth => maxHealth;
+    public int CurrentHealth => currentHealth;
+
+    public event Action<int, int> OnHealthChanged;
+
     private void Awake()
     {
+        maxHealth = Mathf.Max(1, maxHealth);
         currentHealth = maxHealth;
     }
 
@@ -22,12 +29,22 @@ public class UnitHealth : MonoBehaviour
             currentHealth - damage
         );
 
+        OnHealthChanged?.Invoke(
+            currentHealth,
+            maxHealth
+        );
+
         Debug.Log(
             $"{gameObject.name}: {currentHealth}/{maxHealth} HP"
         );
 
         if (currentHealth == 0)
             Die();
+    }
+    [ContextMenu("Test Damage -25")]
+    private void TestDamage()
+    {
+        TakeDamage(25);
     }
 
     private void Die()
