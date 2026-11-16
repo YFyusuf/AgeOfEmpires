@@ -1,5 +1,6 @@
 
 using System;
+using Fusion;
 using UnityEngine;
 
 public class BuildingSelection : MonoBehaviour
@@ -8,30 +9,53 @@ public class BuildingSelection : MonoBehaviour
 
     public static event Action<BuildingSelection> OnSelectionChanged;
 
+    private NetworkObject networkObject;
+
     public bool IsSelected => SelectedBuilding == this;
+
+    public bool CanLocalPlayerControl
+    {
+        get
+        {
+            // Existing offline buildings remain selectable.
+            if (networkObject == null)
+                return true;
+
+            // Only the owning player can select a network building.
+            return networkObject.IsValid &&
+                   networkObject.HasInputAuthority;
+        }
+    }
+
+    private void Awake()
+    {
+        networkObject = GetComponentInParent<NetworkObject>();
+    }
 
     public void Select()
     {
+        if (!CanLocalPlayerControl)
+        {
+            // Close any previously selected building's UI.
+            if (SelectedBuilding != null)
+                SelectedBuilding.Deselect();
+
+            UnitSelection.ClearSelection();
+            return;
+        }
+
         if (SelectedBuilding == this)
             return;
 
-        // Onceki binanin secimini kaldir.
         if (SelectedBuilding != null)
-        {
-            BuildingSelection previous = SelectedBuilding;
-            SelectedBuilding = null;
+            SelectedBuilding.Deselect();
 
-            Debug.Log("Building deselected: " + previous.gameObject.name);
-        }
-
-        // Secili birimleri temizle.
         UnitSelection.ClearSelection();
 
         SelectedBuilding = this;
 
         Debug.Log("Building selected: " + gameObject.name);
 
-        // Yeni secimi dinleyen sistemlere bildir.
         OnSelectionChanged?.Invoke(this);
     }
 

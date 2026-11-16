@@ -1,12 +1,18 @@
 
 using UnityEngine;
+using System.Collections.Generic;
 
 public class BaseResourcePlacementValidator :
     MonoBehaviour, IResourcePlacementValidator
 {
-    [Header("Dependencies")]
+    [Header("Existing Player Base")]
     [SerializeField]
     private BaseBoundary baseBoundary;
+
+    [Header("Additional Base Boundaries")]
+    [SerializeField]
+    private List<BaseBoundary> additionalBaseBoundaries =
+        new List<BaseBoundary>();
 
     [Header("Resource Protection")]
     [SerializeField, Min(0f)]
@@ -24,6 +30,20 @@ public class BaseResourcePlacementValidator :
             return false;
         }
 
-        return !baseBoundary.Contains(position, clearance);
+        // Protect the existing player base.
+        if (baseBoundary.Contains(position, clearance))
+            return false;
+
+        // Protect all additional player bases.
+        foreach (BaseBoundary boundary in additionalBaseBoundaries)
+        {
+            if (boundary == null)
+                continue;
+
+            if (boundary.Contains(position, clearance))
+                return false;
+        }
+
+        return true;
     }
 }

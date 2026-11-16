@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
-
+using Fusion;
 public class ResourceManager : MonoBehaviour
 {
     // Existing systems use this reference.
@@ -42,7 +42,8 @@ public class ResourceManager : MonoBehaviour
     public int population => populationUnits.Count;
 
     private GUIStyle populationStyle;
-
+    private NetworkRunner networkRunner;
+    private NetworkPlayerEconomy localEconomy;
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -63,6 +64,50 @@ public class ResourceManager : MonoBehaviour
         wallet = new ResourceWallet(startingResources);
 
         wallet.OnResourcesChanged += HandleResourcesChanged;
+    }
+
+    private void Update()
+    {
+        if (networkRunner == null)
+            networkRunner = FindFirstObjectByType<NetworkRunner>();
+
+        if (networkRunner == null || !networkRunner.IsRunning)
+        {
+            localEconomy = null;
+            return;
+        }
+
+        // Keep the existing valid local player economy.
+        if (localEconomy != null &&
+            localEconomy.Object != null &&
+            localEconomy.Object.IsValid &&
+            localEconomy.Owner == networkRunner.LocalPlayer)
+        {
+            return;
+        }
+
+        localEconomy = null;
+
+        NetworkPlayerEconomy[] economies =
+            FindObjectsByType<NetworkPlayerEconomy>(
+                FindObjectsSortMode.None
+            );
+
+        foreach (NetworkPlayerEconomy economy in economies)
+        {
+            if (economy == null ||
+                economy.Object == null ||
+                !economy.Object.IsValid)
+            {
+                continue;
+            }
+
+            if (economy.Owner == networkRunner.LocalPlayer)
+            {
+                localEconomy = economy;
+                break;
+            }
+        }
     }
 
     private void Start()
@@ -198,8 +243,22 @@ public class ResourceManager : MonoBehaviour
     // EXISTING POPULATION UI
     // -----------------------------
 
+
     private void OnGUI()
     {
+        int displayedPopulation = population;
+        int displayedCapacity = populationCapacity;
+
+        // In multiplayer, display only the local player's population.
+        if (networkRunner != null && networkRunner.IsRunning)
+        {
+            if (localEconomy == null)
+                return;
+
+            displayedPopulation = localEconomy.Population;
+            displayedCapacity = localEconomy.PopulationCapacity;
+        }
+
         if (populationStyle == null)
         {
             populationStyle = new GUIStyle(GUI.skin.box)
@@ -217,10 +276,11 @@ public class ResourceManager : MonoBehaviour
 
         GUI.Label(
             new Rect(16f, 16f, 240f, 52f),
-            $"Nüfus: {population}/{populationCapacity}",
+            $"Nüfus: {displayedPopulation}/{displayedCapacity}",
             populationStyle
         );
     }
+
 
     private Texture2D MakePopulationPanel()
     {

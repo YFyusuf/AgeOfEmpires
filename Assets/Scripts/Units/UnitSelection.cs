@@ -1,36 +1,67 @@
 
 using UnityEngine;
+using Fusion;
 using System.Collections.Generic;
 
 public class UnitSelection : MonoBehaviour
 {
-    public static List<UnitSelection> SelectedUnits = new List<UnitSelection>();
+    public static List<UnitSelection> SelectedUnits =
+        new List<UnitSelection>();
 
     public GameObject ringPrefab;
 
     private GameObject ringInstance;
+    private NetworkObject networkObject;
 
     public bool IsSelected { get; private set; }
 
-    void OnEnable()
+    public bool CanLocalPlayerControl
+    {
+        get
+        {
+            // Offline birimler mevcut sistemle çalışır.
+            if (networkObject == null)
+                return true;
+
+            // Network birimlerini yalnızca sahipleri seçebilir.
+            return networkObject.IsValid &&
+                   networkObject.HasInputAuthority;
+        }
+    }
+
+    private void Awake()
+    {
+        networkObject = GetComponent<NetworkObject>();
+    }
+
+    private void OnEnable()
     {
         if (ResourceManager.Instance != null)
             ResourceManager.Instance.RegisterUnit(this);
     }
 
-    void Start()
+    private void Start()
     {
         if (ringPrefab != null)
         {
             ringInstance = Instantiate(ringPrefab, transform);
-            ringInstance.transform.localPosition = new Vector3(0f, 0.05f, 0f);
-            ringInstance.transform.localRotation = Quaternion.identity;
+
+            ringInstance.transform.localPosition =
+                new Vector3(0f, 0.05f, 0f);
+
+            ringInstance.transform.localRotation =
+                Quaternion.identity;
+
             ringInstance.SetActive(false);
         }
     }
 
     public void Select(bool additive = false)
     {
+        // Rakip oyuncunun network birimi seçilemez.
+        if (!CanLocalPlayerControl)
+            return;
+
         if (!additive)
             ClearSelection();
 
@@ -66,9 +97,10 @@ public class UnitSelection : MonoBehaviour
         SelectedUnits.Clear();
     }
 
-    void OnDestroy()
+    private void OnDestroy()
     {
         SelectedUnits.Remove(this);
+
         if (ResourceManager.Instance != null)
             ResourceManager.Instance.UnregisterUnit(this);
     }

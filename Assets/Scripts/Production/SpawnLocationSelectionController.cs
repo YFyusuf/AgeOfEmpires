@@ -1,4 +1,5 @@
 
+using Fusion;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.EventSystems;
@@ -6,7 +7,11 @@ using UnityEngine.InputSystem;
 
 public class SpawnLocationSelectionController : MonoBehaviour
 {
-    public static SpawnLocationSelectionController Instance { get; private set; }
+    public static SpawnLocationSelectionController Instance
+    {
+        get;
+        private set;
+    }
 
     [Header("References")]
     [SerializeField] private Camera mainCamera;
@@ -34,6 +39,17 @@ public class SpawnLocationSelectionController : MonoBehaviour
         if (production == null || unit == null)
             return;
 
+        // Prevent production from enemy network buildings.
+        if (!CanControlProduction(production))
+        {
+            Debug.LogWarning(
+                "You cannot produce units from an enemy building."
+            );
+
+            CancelSelection();
+            return;
+        }
+
         pendingProduction = production;
         pendingUnit = unit;
         isSelectingLocation = true;
@@ -41,10 +57,34 @@ public class SpawnLocationSelectionController : MonoBehaviour
         Debug.Log("Select a spawn location. Press ESC to cancel.");
     }
 
+    private bool CanControlProduction(UnitProduction production)
+    {
+        if (production == null)
+            return false;
+
+        NetworkObject networkObject =
+            production.GetComponentInParent<NetworkObject>();
+
+        // Keep the existing offline behaviour.
+        if (networkObject == null)
+            return true;
+
+        return networkObject.IsValid &&
+               networkObject.HasInputAuthority;
+    }
+
     private void LateUpdate()
     {
         if (!isSelectingLocation)
             return;
+
+        if (pendingProduction == null ||
+            pendingUnit == null ||
+            !CanControlProduction(pendingProduction))
+        {
+            CancelSelection();
+            return;
+        }
 
         if (Keyboard.current != null &&
             Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -81,7 +121,8 @@ public class SpawnLocationSelectionController : MonoBehaviour
             return;
         }
 
-        Vector3 checkPosition = navHit.position + Vector3.up * 0.75f;
+        Vector3 checkPosition =
+            navHit.position + Vector3.up * 0.75f;
 
         if (Physics.CheckSphere(
                 checkPosition,
@@ -93,21 +134,29 @@ public class SpawnLocationSelectionController : MonoBehaviour
             return;
         }
 
-        if (pendingProduction == null || pendingUnit == null)
-        {
-            CancelSelection();
-            return;
-        }
-
         bool queued = pendingProduction.TryQueueUnit(
             pendingUnit,
             navHit.position
         );
 
+        // Always exit placement mode after a production attempt.
+        CancelSelection();
+
         if (queued)
         {
-            Debug.Log("Spawn location selected: " + navHit.position);
-            CancelSelection();
+            Debug.Log(
+                "Spawn location selected: " + navHit.position
+            );
+        }
+        else
+        {
+            // Close the production panel through its selection event.
+            if (BuildingSelection.SelectedBuilding != null)
+                BuildingSelection.SelectedBuilding.Deselect();
+
+            Debug.LogWarning(
+                "Production request failed. Placement cancelled."
+            );
         }
     }
 

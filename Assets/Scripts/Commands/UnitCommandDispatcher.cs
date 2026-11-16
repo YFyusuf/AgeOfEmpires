@@ -10,6 +10,18 @@ public class UnitCommandDispatcher : MonoBehaviour
         if (unit == null)
             return;
 
+        // Network birimleri hareket istegini
+        // yetkili oyuncu uzerinden Host'a gonderir.
+        NetworkUnitMovement networkMovement =
+            unit.GetComponent<NetworkUnitMovement>();
+
+        if (networkMovement != null)
+        {
+            networkMovement.RequestMove(destination);
+            return;
+        }
+
+        // Normal tek oyunculu birimler eskisi gibi calisir.
         UnitMovement movement =
             unit.GetComponent<UnitMovement>();
 
@@ -65,14 +77,10 @@ public class UnitCommandDispatcher : MonoBehaviour
                 resource
             );
         }
-        else if (movement != null)
+        else
         {
-            CancelAttack(unit);
-
-            command = new MoveCommand(
-                movement,
-                destination
-            );
+            ExecuteMove(unit, destination);
+            return;
         }
 
         command?.Execute();

@@ -10,6 +10,8 @@ public class UnitProduction : MonoBehaviour
     [SerializeField] private List<UnitData> availableUnits = new();
     [SerializeField] private SpawnPositionProvider spawnPositionProvider;
 
+    private NetworkBuildingProduction networkProduction;
+
     private struct ProductionOrder
     {
         public UnitData Unit;
@@ -32,15 +34,17 @@ public class UnitProduction : MonoBehaviour
     {
         if (spawnPositionProvider == null)
             spawnPositionProvider = GetComponent<SpawnPositionProvider>();
+
+        networkProduction = GetComponent<NetworkBuildingProduction>();
     }
 
-    // Eski üretim sistemini kullanan kodlarla uyumluluk
     public bool TryQueueUnit(UnitData unit)
     {
         if (spawnPositionProvider == null)
             return false;
 
-        if (!spawnPositionProvider.TryGetSpawnPosition(out Vector3 position))
+        if (!spawnPositionProvider.TryGetSpawnPosition(
+                out Vector3 position))
         {
             Debug.LogWarning("No valid spawn position found.");
             return false;
@@ -49,51 +53,71 @@ public class UnitProduction : MonoBehaviour
         return TryQueueUnit(unit, position);
     }
 
-    // Oyuncunun seçtiği konumda üretim
     public bool TryQueueUnit(UnitData unit, Vector3 selectedPosition)
     {
-        ResourceManager resources = ResourceManager.Instance;
-
-        if (unit == null || unit.unitPrefab == null || resources == null)
+        if (unit == null || unit.unitPrefab == null)
             return false;
-        if (!resources.CanCreateUnit())
-{
-    string message = "Population limit reached! Build a House.";
 
-    Debug.LogWarning(message);
-
-    if (ProductionWarningUI.Instance != null)
-    {
-        ProductionWarningUI.Instance.ShowWarning(message);
-    }
-
-    return false;
-}
         if (!availableUnits.Contains(unit))
             return false;
 
-        // Seçilen nokta NavMesh üzerinde olmalı.
+        // NETWORK PRODUCTION
+        // Network buildings send production requests to the Host.
+        if (networkProduction != null)
+        {
+            return networkProduction.RequestProduction(
+                unit,
+                selectedPosition
+            );
+        }
+
+        // OFFLINE PRODUCTION
+        // Preserve the existing single-player system.
+        ResourceManager resources = ResourceManager.Instance;
+
+        if (resources == null)
+            return false;
+
+        if (!resources.CanCreateUnit())
+        {
+            string message =
+                "Population limit reached! Build a House.";
+
+            Debug.LogWarning(message);
+
+            if (ProductionWarningUI.Instance != null)
+                ProductionWarningUI.Instance.ShowWarning(message);
+
+            return false;
+        }
+
         if (!NavMesh.SamplePosition(
                 selectedPosition,
                 out NavMeshHit hit,
                 1.5f,
                 NavMesh.AllAreas))
         {
-            Debug.LogWarning("Invalid spawn location: No NavMesh.");
+            Debug.LogWarning(
+                "Invalid spawn location: No NavMesh."
+            );
             return false;
         }
 
-        if (!resources.SpendResource(unit.costType, unit.costAmount))
+        if (!resources.SpendResource(
+                unit.costType,
+                unit.costAmount))
         {
             Debug.LogWarning("Not enough resources!");
             return false;
         }
-        Debug.Log($"Production cost paid. Remaining Food: {resources.food}");
+
         productionQueue.Enqueue(
             new ProductionOrder(unit, hit.position)
         );
 
-        Debug.Log(unit.unitName + " queued at " + hit.position);
+        Debug.Log(
+            unit.unitName + " queued at " + hit.position
+        );
 
         if (productionCoroutine == null)
             productionCoroutine = StartCoroutine(ProcessQueue());
@@ -107,7 +131,9 @@ public class UnitProduction : MonoBehaviour
         {
             ProductionOrder order = productionQueue.Peek();
 
-            yield return new WaitForSeconds(order.Unit.productionTime);
+            yield return new WaitForSeconds(
+                order.Unit.productionTime
+            );
 
             ResourceManager resources = ResourceManager.Instance;
 
@@ -117,7 +143,6 @@ public class UnitProduction : MonoBehaviour
             while (!resources.CanCreateUnit())
                 yield return null;
 
-            // Seçilen konumda üretim yap.
             if (resources.TryCreateUnit(
                     order.Unit.unitPrefab,
                     order.SpawnPosition,

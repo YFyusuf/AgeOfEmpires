@@ -43,7 +43,11 @@ public class RTSUnitCommandController : MonoBehaviour
         if (!Mouse.current.rightButton.wasPressedThisFrame)
             return;
 
-        if (UnitSelection.SelectedUnits.Count == 0)
+        // Only locally controlled units can receive commands.
+        List<UnitSelection> controllableUnits =
+            GetControllableUnits();
+
+        if (controllableUnits.Count == 0)
             return;
 
         Ray ray = mainCamera.ScreenPointToRay(
@@ -61,14 +65,35 @@ public class RTSUnitCommandController : MonoBehaviour
 
         if (resource != null || target != null)
         {
-            ExecuteInteractionCommands(resource, target, hit.point);
+            ExecuteInteractionCommands(
+                controllableUnits,
+                resource,
+                target,
+                hit.point
+            );
             return;
         }
 
-        ExecuteFormationMove(hit.point);
+        ExecuteFormationMove(controllableUnits, hit.point);
+    }
+
+    private List<UnitSelection> GetControllableUnits()
+    {
+        List<UnitSelection> result = new List<UnitSelection>();
+
+        foreach (UnitSelection unit in UnitSelection.SelectedUnits)
+        {
+            if (unit == null || !unit.CanLocalPlayerControl)
+                continue;
+
+            result.Add(unit);
+        }
+
+        return result;
     }
 
     private void ExecuteInteractionCommands(
+        List<UnitSelection> units,
         ResourceNode resource,
         UnitHealth target,
         Vector3 destination)
@@ -76,11 +101,8 @@ public class RTSUnitCommandController : MonoBehaviour
         if (commandDispatcher == null)
             return;
 
-        foreach (UnitSelection unit in UnitSelection.SelectedUnits)
+        foreach (UnitSelection unit in units)
         {
-            if (unit == null)
-                continue;
-
             commandDispatcher.ExecuteInteraction(
                 unit,
                 resource,
@@ -90,22 +112,16 @@ public class RTSUnitCommandController : MonoBehaviour
         }
     }
 
-    private void ExecuteFormationMove(Vector3 center)
+    private void ExecuteFormationMove(
+        List<UnitSelection> units,
+        Vector3 center)
     {
         if (formationManager == null ||
             commandDispatcher == null)
             return;
 
-        List<UnitSelection> selectedUnits =
-            new List<UnitSelection>(
-                UnitSelection.SelectedUnits
-            );
-
         Dictionary<UnitSelection, Vector3> assignments =
-            formationManager.CalculateFormation(
-                selectedUnits,
-                center
-            );
+            formationManager.CalculateFormation(units, center);
 
         foreach (KeyValuePair<UnitSelection, Vector3> assignment
                  in assignments)
