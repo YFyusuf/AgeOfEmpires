@@ -1,9 +1,12 @@
 
+using System;
 using UnityEngine;
 
 public class BuildingSelection : MonoBehaviour
 {
     public static BuildingSelection SelectedBuilding { get; private set; }
+
+    public static event Action<BuildingSelection> OnSelectionChanged;
 
     public bool IsSelected => SelectedBuilding == this;
 
@@ -12,14 +15,24 @@ public class BuildingSelection : MonoBehaviour
         if (SelectedBuilding == this)
             return;
 
+        // Onceki binanin secimini kaldir.
         if (SelectedBuilding != null)
-            SelectedBuilding.Deselect();
+        {
+            BuildingSelection previous = SelectedBuilding;
+            SelectedBuilding = null;
 
+            Debug.Log("Building deselected: " + previous.gameObject.name);
+        }
+
+        // Secili birimleri temizle.
         UnitSelection.ClearSelection();
 
         SelectedBuilding = this;
 
         Debug.Log("Building selected: " + gameObject.name);
+
+        // Yeni secimi dinleyen sistemlere bildir.
+        OnSelectionChanged?.Invoke(this);
     }
 
     public void Deselect()
@@ -30,6 +43,8 @@ public class BuildingSelection : MonoBehaviour
         SelectedBuilding = null;
 
         Debug.Log("Building deselected: " + gameObject.name);
+
+        OnSelectionChanged?.Invoke(null);
     }
 
     private void OnDisable()

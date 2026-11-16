@@ -14,6 +14,7 @@ public class AttackTarget : MonoBehaviour
     private UnitTeam myTeam;
 
     private UnitHealth target;
+    public bool HasTarget => target != null;
     private float nextUpdateTime;
 
     private void Awake()

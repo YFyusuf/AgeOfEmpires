@@ -12,16 +12,29 @@ public class TreeSpawner : MonoBehaviour
     [Header("Terrain")]
     public Terrain terrain;
 
+    [Header("Placement Validation")]
+    [SerializeField] private BaseResourcePlacementValidator placementValidator;
+
     [ContextMenu("Generate Forest")]
     public void GenerateForest()
     {
         if (treePrefab == null || terrain == null)
         {
-            Debug.LogError("Tree Prefab veya Terrain atanmamis!");
+            Debug.LogError("Tree Prefab veya Terrain atanmamis!", this);
             return;
         }
 
-        // Önce eski ağaçları temizle.
+        IResourcePlacementValidator validator = placementValidator;
+
+        if (validator == null)
+        {
+            Debug.LogError(
+                "TreeSpawner: IResourcePlacementValidator missing!",
+                this
+            );
+            return;
+        }
+
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             DestroyImmediate(transform.GetChild(i).gameObject);
@@ -47,18 +60,14 @@ public class TreeSpawner : MonoBehaviour
 
             Vector3 position = new Vector3(x, 0f, z);
 
-            float y = terrain.SampleHeight(position)
-                    + terrain.transform.position.y;
+            position.y = terrain.SampleHeight(position)
+                       + terrain.transform.position.y;
 
-            position.y = y;
+         
+            
 
-            if (Vector3.Distance(
-                new Vector3(x, 0f, z),
-                new Vector3(center.x, 0f, center.z)
-            ) < 35f)
-            {
+            if (!validator.CanPlace(position))
                 continue;
-            }
 
             bool tooClose = false;
 
@@ -80,9 +89,14 @@ public class TreeSpawner : MonoBehaviour
             GameObject tree = Instantiate(
                 treePrefab,
                 position,
-                Quaternion.Euler(0f, Random.Range(0f, 360f), 0f),
+                Quaternion.Euler(
+                    0f,
+                    Random.Range(0f, 360f),
+                    0f
+                ),
                 transform
             );
+
             ResourceNode resource = tree.AddComponent<ResourceNode>();
             resource.resourceType = ResourceType.Wood;
             resource.amount = 100;

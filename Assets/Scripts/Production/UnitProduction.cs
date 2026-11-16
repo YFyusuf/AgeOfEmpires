@@ -88,7 +88,7 @@ public class UnitProduction : MonoBehaviour
             Debug.LogWarning("Not enough resources!");
             return false;
         }
-
+        Debug.Log($"Production cost paid. Remaining Food: {resources.food}");
         productionQueue.Enqueue(
             new ProductionOrder(unit, hit.position)
         );

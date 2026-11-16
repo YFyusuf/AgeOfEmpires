@@ -9,13 +9,18 @@ public class AutoAttack : MonoBehaviour
 
     private UnitCombat meleeCombat;
     private RangedCombat rangedCombat;
+    private AttackTarget attackTarget;
+    private UnitMovement movement;
     private UnitTeam myTeam;
+
     private float nextScanTime;
 
     private void Awake()
     {
         meleeCombat = GetComponent<UnitCombat>();
         rangedCombat = GetComponent<RangedCombat>();
+        attackTarget = GetComponent<AttackTarget>();
+        movement = GetComponent<UnitMovement>();
         myTeam = GetComponent<UnitTeam>();
     }
 
@@ -26,26 +31,45 @@ public class AutoAttack : MonoBehaviour
 
         nextScanTime = Time.time + scanInterval;
 
-        UnitHealth target = FindNearestEnemy();
-
-        if (target == null)
-            return;
-
+        // Archer: mevcut menzilli saldiri davranisini koru.
         if (rangedCombat != null)
         {
-            rangedCombat.Attack(target);
+            UnitHealth rangedTarget = FindNearestEnemy();
+
+            if (rangedTarget != null)
+                rangedCombat.Attack(rangedTarget);
+
+            return;
         }
-        else if (meleeCombat != null)
+
+        if (meleeCombat == null ||
+            attackTarget == null ||
+            movement == null)
+            return;
+
+        // Manuel veya otomatik bir saldiri zaten suruyorsa
+        // mevcut hedefi degistirme.
+        if (attackTarget.HasTarget)
+            return;
+
+        // Oyuncunun verdigi hareket emrini bozma.
+        if (!movement.IsWithinStoppingDistance())
+            return;
+
+        UnitHealth target = FindNearestEnemy();
+
+        if (target != null)
         {
-            meleeCombat.Attack(target);
+            attackTarget.SetTarget(target);
         }
     }
 
     private UnitHealth FindNearestEnemy()
     {
-        UnitHealth[] units = FindObjectsByType<UnitHealth>(
-            FindObjectsSortMode.None
-        );
+        UnitHealth[] units =
+            FindObjectsByType<UnitHealth>(
+                FindObjectsSortMode.None
+            );
 
         UnitHealth nearestEnemy = null;
         float nearestDistance = detectionRange;
