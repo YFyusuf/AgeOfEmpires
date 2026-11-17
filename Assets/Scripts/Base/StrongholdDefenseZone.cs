@@ -10,6 +10,9 @@ public sealed class StrongholdDefenseZone : MonoBehaviour
     [SerializeField, Min(1f)]
     private float halfLength = 10f;
 
+    public Vector2 HalfExtents => new Vector2(halfWidth, halfLength);
+    public Vector3 Center => transform.position;
+
     public bool Contains(Vector3 position)
     {
         Vector3 center = transform.position;

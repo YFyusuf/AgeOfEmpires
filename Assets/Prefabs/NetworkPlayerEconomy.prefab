@@ -65,14 +65,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a35152148d7358c4aa083f09cd402ff9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerEconomy
-  initialWood: 200
-  initialStone: 200
-  initialGold: 20
-  initialFood: 200
+  initialWood: 2000
+  initialStone: 2000
+  initialGold: 2000
+  initialFood: 2000
   initialPopulationCapacity: 10
-  _Wood: 200
-  _Stone: 200
-  _Gold: 20
-  _Food: 200
+  _Wood: 2000
+  _Stone: 2000
+  _Gold: 2000
+  _Food: 2000
   _Population: 0
   _PopulationCapacity: 10

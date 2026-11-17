@@ -7,6 +7,25 @@ using UnityEngine.AI;
 [RequireComponent(typeof(UnitMovement))]
 public sealed class NetworkUnitMovement : NetworkBehaviour
 {
+    private StrongholdDefenseZone patrolHome;
+    private float patrolChaseMargin;
+    private float manualOverrideUntil;
+    public bool IsAutoPatrolling => patrolHome != null;
+    public bool CanAcceptAutomaticOrder => Time.time >= manualOverrideUntil && patrolHome == null &&
+        !(GetComponent<AttackTarget>()?.HasTarget ?? false) && movement != null &&
+        !movement.IsMoving && movement.IsWithinStoppingDistance();
+    public void SetPatrolHome(StrongholdDefenseZone home, float chaseMargin)
+    { patrolHome = home; patrolChaseMargin = chaseMargin; }
+    public bool CanPursue(UnitHealth target)
+    {
+        if (target == null) return false;
+        if (patrolHome == null) return true;
+        Vector3 delta = target.transform.position - patrolHome.Center;
+        Vector2 extents = patrolHome.HalfExtents + Vector2.one * patrolChaseMargin;
+        return Mathf.Abs(delta.x) <= extents.x && Mathf.Abs(delta.z) <= extents.y;
+    }
+    private void ManualOrder()
+    { patrolHome = null; manualOverrideUntil = Time.time + 20f; }
     private UnitMovement movement;
     private NavMeshAgent agent;
     public override void Spawned()
@@ -19,7 +38,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         foreach (Renderer visual in GetComponentsInChildren<Renderer>())
             if (visual.enabled && visual.gameObject.activeInHierarchy) visibleRenderers++;
         if (visibleRenderers == 0) Debug.LogError($"Network unit {Object.Id} has no active renderers.", this);
-        Debug.Log($"Unit replica {Object.Id}: owner={Object.InputAuthority}, position={position}, stateAuthority={Object.HasStateAuthority}", this);
+        if (Object.HasStateAuthority || Object.HasInputAuthority) Debug.Log($"Unit replica {Object.Id}: owner={Object.InputAuthority}, position={position}, stateAuthority={Object.HasStateAuthority}", this);
     }
     public void RequestHouse(Vector3 position)
     {
@@ -34,6 +53,8 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         if (controller == null || builder == null || !NetworkSpawnPosition.IsFinite(position)) return;
         NetworkObject prefab = controller.NetworkHousePrefab;
         if (prefab == null) { RPC_BuildFailure("Network House prefab is missing."); return; }
+        if (!RTSFogOfWar.CanSee(Runner, Object.InputAuthority, position))
+        { RPC_BuildFailure("Choose a visible House location."); return; }
         if ((position - transform.position).sqrMagnitude > 1600f ||
             !NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ||
             !NetworkSpawnPosition.IsClear(hit.position, prefab))
@@ -90,7 +111,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
     {
         NetworkObject resource = target != null ? target.GetComponent<NetworkObject>() : null;
         if (Object == null || !Object.IsValid || !Object.HasInputAuthority || resource == null ||
-            !resource.IsValid || resource.Runner != Runner) return;
+            !resource.IsValid || resource.Runner != Runner || !RTSFogOfWar.LocallyVisible(target.gameObject)) return;
         RPC_RequestGather(resource.Id);
     }
 
@@ -101,7 +122,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         if (!Object.HasStateAuthority || gathering == null ||
             !Runner.TryFindObject(resourceId, out NetworkObject resource)) return;
         ResourceNode node = resource.GetComponent<ResourceNode>();
-        if (node == null || !node.CanGather)
+        if (node == null || !node.CanGather || !RTSFogOfWar.CanSee(gameObject, node.gameObject))
         { Debug.LogWarning("Gather request rejected: invalid or exhausted resource.", this); return; }
         new GatherCommand(gathering, node).Execute();
     }
@@ -110,7 +131,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
     {
         NetworkObject enemy = target != null ? target.GetComponent<NetworkObject>() : null;
         if (Object == null || !Object.IsValid || !Object.HasInputAuthority || enemy == null ||
-            !enemy.IsValid || enemy.Runner != Runner) return;
+            !enemy.IsValid || enemy.Runner != Runner || !RTSFogOfWar.LocallyVisible(target.gameObject)) return;
         RPC_RequestAttack(enemy.Id);
     }
 
@@ -122,7 +143,8 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         UnitTeam team = GetComponent<UnitTeam>();
         UnitCombat combat = GetComponent<UnitCombat>();
         if (health == null || health.CurrentHealth <= 0 || team == null || combat == null ||
-            !team.IsEnemy(enemy.GetComponent<UnitTeam>())) return;
+            !team.IsEnemy(enemy.GetComponent<UnitTeam>()) || !RTSFogOfWar.CanSee(gameObject, enemy.gameObject)) return;
+        ManualOrder();
         GetComponent<ResourceGathering>()?.CancelGathering();
         GetComponent<BuildingConstruction>()?.CancelConstruction();
         new AttackCommand(movement, combat, health).Execute();
@@ -170,6 +192,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
             return;
         }
 
+        ManualOrder();
         GetComponent<AttackTarget>()?.CancelAttack();
         GetComponent<RangedCombat>()?.CancelAttack();
         GetComponent<BuildingConstruction>()?.CancelConstruction();

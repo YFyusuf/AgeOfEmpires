@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 910000000000000001}
   - component: {fileID: 910000000000000002}
   - component: {fileID: 910000000000000003}
+  - component: {fileID: 4014800906123663255}
   m_Layer: 0
   m_Name: NetworkHouse
   m_TagString: Untagged
@@ -135,6 +136,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 328650cf41dd4ba4bfb2dd77e3866410, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkHouseConstruction
+--- !u!114 &4014800906123663255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4637899505770374537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogEntity
+  sightRadius: 26
 --- !u!1001 &4937912332334871210
 PrefabInstance:
   m_ObjectHideFlags: 0

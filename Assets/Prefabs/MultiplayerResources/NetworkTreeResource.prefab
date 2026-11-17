@@ -194,6 +194,7 @@ GameObject:
   - component: {fileID: 7727381443584630864}
   - component: {fileID: 5770460653472595600}
   - component: {fileID: 915000000000000004}
+  - component: {fileID: 6063999889949628419}
   m_Layer: 0
   m_Name: NetworkTreeResource
   m_TagString: Untagged
@@ -314,6 +315,32 @@ MonoBehaviour:
     MinImpactfulCollisionAlignment: 0.3
     ImpactStartCorrectionTime: 0.1
     ImpactCorrectionTimeComplete: 0.3
+--- !u!114 &915000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5314883341872593730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2202, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkResourceState
+  _Remaining: 0
+--- !u!114 &6063999889949628419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5314883341872593730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogEntity
+  sightRadius: 0
 --- !u!1 &6238895297608727198
 GameObject:
   m_ObjectHideFlags: 0
@@ -467,15 +494,3 @@ LODGroup:
     - renderer: {fileID: 8370496373291303662}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
---- !u!114 &915000000000000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5314883341872593730}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2202, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::NetworkResourceState

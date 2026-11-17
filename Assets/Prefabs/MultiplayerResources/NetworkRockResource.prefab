@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 8291561934952664039}
   - component: {fileID: 7279090337854939881}
   - component: {fileID: 915000000000000004}
+  - component: {fileID: 5818545247558041733}
   m_Layer: 0
   m_Name: NetworkRockResource
   m_TagString: Untagged
@@ -165,6 +166,32 @@ MonoBehaviour:
     MinImpactfulCollisionAlignment: 0.3
     ImpactStartCorrectionTime: 0.1
     ImpactCorrectionTimeComplete: 0.3
+--- !u!114 &915000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 847450255886459424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2202, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkResourceState
+  _Remaining: 0
+--- !u!114 &5818545247558041733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 847450255886459424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogEntity
+  sightRadius: 0
 --- !u!1 &1356906907648813736
 GameObject:
   m_ObjectHideFlags: 0
@@ -435,15 +462,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &915000000000000004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 847450255886459424}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2202, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::NetworkResourceState

@@ -47,6 +47,7 @@ GameObject:
   - component: {fileID: 6660805927905029798}
   - component: {fileID: 9062646153875006054}
   - component: {fileID: 6021811479459533324}
+  - component: {fileID: 4104472723846929571}
   m_Layer: 6
   m_Name: NetworkTownCenter
   m_TagString: Untagged
@@ -240,6 +241,19 @@ MonoBehaviour:
   - unitData: {fileID: 11400000, guid: ba1becc174fd6bb4b811f6cc626dae31, type: 2}
     networkPrefab: {fileID: 3399350879284432045, guid: ffd48db92b8fba541b7ae903be392f6f, type: 3}
   maxSpawnDistance: 40
+--- !u!114 &4104472723846929571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7052239028513145388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogEntity
+  sightRadius: 26
 --- !u!1001 &16747627950690579
 PrefabInstance:
   m_ObjectHideFlags: 0

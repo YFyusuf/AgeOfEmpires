@@ -1,5 +1,7 @@
 # RTS multiplayer geliştirmeleri
 
+Sonraki görevde Stronghold multiplayer entegrasyonu, Fog of War, çitler ve otomatik devriye eklendi. Güncel ayrıntılar ve sınırlar: [STRONGHOLD_SYSTEMS.md](STRONGHOLD_SYSTEMS.md). Aşağıdaki kayıt önceki görevin sonuçlarını anlatır.
+
 Altı geliştirme uygulandı. Unity 6000.6.0f1 / Fusion 2.1.4 derlemesi ve IL weaving başarılı; Unity Play Mode yerel doğrulama paketinde 27 kontrol geçti. Host + Client canlı Photon oturumu bu çalışmada açılmadı. Canlı ağ davranışı aşağıdaki ortak testten sonra onaylanmalıdır.
 
 ## Dosyalar ve yapılan işler

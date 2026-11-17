@@ -47,6 +47,7 @@ GameObject:
   - component: {fileID: 8254430810454500032}
   - component: {fileID: 2215511491047365035}
   - component: {fileID: -150303247164606608}
+  - component: {fileID: 8282346126594126194}
   m_Layer: 6
   m_Name: NetworkBarracks
   m_TagString: Untagged
@@ -229,6 +230,19 @@ MonoBehaviour:
   - unitData: {fileID: 11400000, guid: d01c9f7adf64acb459e82a5406653586, type: 2}
     networkPrefab: {fileID: 4128715011241218988, guid: a8d77cd640b403048870e46c579734e7, type: 3}
   maxSpawnDistance: 40
+--- !u!114 &8282346126594126194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8959208773065730550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogEntity
+  sightRadius: 26
 --- !u!1001 &1191358057676511991
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -49,7 +49,7 @@ public class UnitCombat : MonoBehaviour
 
         UnitTeam targetTeam = target.GetComponent<UnitTeam>();
 
-        if (!myTeam.IsEnemy(targetTeam))
+        if (!myTeam.IsEnemy(targetTeam) || !RTSFogOfWar.CanSee(gameObject, target.gameObject))
             return;
 
         float distance = Vector3.Distance(

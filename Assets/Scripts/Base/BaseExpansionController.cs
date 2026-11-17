@@ -17,6 +17,10 @@ public sealed class BaseExpansionController : MonoBehaviour
     private int currentLevel = 1;
 
     public int CurrentLevel => currentLevel;
+    public BaseBoundary OuterBoundary => outerBoundary;
+    public StrongholdDefenseZone InnerBoundary => innerBoundary;
+    public bool IsConfigured => outerBoundary != null && innerBoundary != null;
+    public event System.Action BoundariesChanged;
 
     public void ExpandToLevel(int level)
     {
@@ -54,6 +58,7 @@ public sealed class BaseExpansionController : MonoBehaviour
         );
 
         currentLevel = level;
+        BoundariesChanged?.Invoke();
 
         Debug.Log(
             $"Base expanded to level {currentLevel}.",

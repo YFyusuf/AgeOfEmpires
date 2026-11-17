@@ -74,6 +74,7 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
             if (unit == option.unitData) allowed = true;
         if (!allowed) return "Unit is not available at this building.";
         if (!NetworkSpawnPosition.IsFinite(position)) return "Invalid spawn location.";
+        if (!RTSFogOfWar.CanSee(Runner, Object.InputAuthority, position)) return "Choose a visible production location.";
         Vector3 delta = position - transform.position;
         delta.y = 0f;
         if (delta.sqrMagnitude > maxSpawnDistance * maxSpawnDistance)

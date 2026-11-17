@@ -1,6 +1,7 @@
 
 using System;
 using UnityEngine;
+using Fusion;
 
 public sealed class StrongholdLevelController : MonoBehaviour
 {
@@ -25,6 +26,39 @@ public sealed class StrongholdLevelController : MonoBehaviour
 
     public int CurrentLevel => currentLevel;
     public int MaxLevel => maxLevel;
+    public bool CanApplyLevel(int level) => level >= 1 && level <= maxLevel &&
+        visualController != null && visualController.CanActivateLevel(level) &&
+        expansionController != null && expansionController.IsConfigured;
+
+    public bool ApplyReplicatedLevel(int level)
+    {
+        if (!CanApplyLevel(level)) return false;
+        if (!visualController.ActivateUpToLevel(level)) return false;
+        expansionController.ExpandToLevel(level);
+        currentLevel = level;
+        OnLevelChanged?.Invoke(level);
+        GetComponent<FogEntity>()?.RefreshVisuals();
+        FogEntity.NotifyStructureChanged();
+        return true;
+    }
+
+    private bool offlineVisualHidden;
+    private bool offlineVisualWasActive;
+    public void SetOfflineVisualsVisible(bool visible)
+    {
+        if (NetworkUpgrade != null || visualController == null) return;
+        if (!visible && !offlineVisualHidden)
+        {
+            offlineVisualWasActive = visualController.gameObject.activeSelf;
+            offlineVisualHidden = true; visualController.gameObject.SetActive(false);
+        }
+        else if (visible && offlineVisualHidden)
+        {
+            offlineVisualHidden = false; visualController.gameObject.SetActive(offlineVisualWasActive);
+        }
+    }
+
+    private NetworkStrongholdUpgrade NetworkUpgrade => GetComponent<NetworkStrongholdUpgrade>();
 
     public event Action<int> OnLevelChanged;
 
@@ -43,6 +77,9 @@ public sealed class StrongholdLevelController : MonoBehaviour
 
     public bool CanUpgrade()
     {
+        if (NetworkUpgrade != null && NetworkUpgrade.Object != null && NetworkUpgrade.Object.IsValid)
+            return NetworkUpgrade.CanRequestUpgrade;
+        if (RTSFogOfWar.IsRunning) return false;
         if (visualController == null ||
             expansionController == null ||
             resourceManager == null)
@@ -59,6 +96,9 @@ public sealed class StrongholdLevelController : MonoBehaviour
 
     public bool TryUpgrade()
     {
+        if (NetworkUpgrade != null && NetworkUpgrade.Object != null && NetworkUpgrade.Object.IsValid)
+            return NetworkUpgrade.RequestUpgrade();
+        if (RTSFogOfWar.IsRunning) return false;
         if (!CanUpgrade())
         {
             Debug.LogWarning(

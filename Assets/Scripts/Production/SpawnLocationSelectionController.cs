@@ -114,6 +114,14 @@ public class SpawnLocationSelectionController : MonoBehaviour
         if (!Physics.Raycast(ray, out RaycastHit hit, 1000f))
             return;
 
+        NetworkObject producer = pendingProduction.GetComponent<NetworkObject>();
+        if (producer != null && producer.IsValid && !RTSFogOfWar.CanSee(producer.Runner, producer.InputAuthority, hit.point))
+        {
+            consumePlacementRelease = true;
+            CancelSelection();
+            ProductionWarningUI.Instance?.ShowWarning("Choose a visible production location.");
+            return;
+        }
         if (!NavMesh.SamplePosition(
                 hit.point,
                 out NavMeshHit navHit,

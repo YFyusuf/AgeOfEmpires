@@ -66,6 +66,13 @@ public class RTSUnitCommandController : MonoBehaviour
         UnitHealth target =
             hit.collider.GetComponentInParent<UnitHealth>();
 
+        bool hiddenHit = !RTSFogOfWar.LocallyVisible(hit.collider.gameObject);
+        if (hiddenHit)
+        {
+            resource = null; target = null;
+            TerrainCollider terrain = Terrain.activeTerrain != null ? Terrain.activeTerrain.GetComponent<TerrainCollider>() : null;
+            if (terrain == null || !terrain.Raycast(ray, out hit, 1000f)) return;
+        }
         if (resource != null || target != null)
         {
             ExecuteInteractionCommands(

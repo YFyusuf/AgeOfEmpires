@@ -36,7 +36,7 @@ public class RangedCombat : MonoBehaviour
 
         UnitTeam targetTeam = target.GetComponent<UnitTeam>();
 
-        if (!myTeam.IsEnemy(targetTeam))
+        if (!myTeam.IsEnemy(targetTeam) || !RTSFogOfWar.CanSee(gameObject, target.gameObject))
             return;
 
         float distance = Vector3.Distance(
@@ -97,7 +97,7 @@ public class RangedCombat : MonoBehaviour
                 target.transform.position
             );
 
-            if (myTeam.IsEnemy(targetTeam) && distance <= attackRange)
+            if (myTeam.IsEnemy(targetTeam) && distance <= attackRange && RTSFogOfWar.CanSee(gameObject, target.gameObject))
             {
                 Vector3 spawnPosition =
                     transform.position + Vector3.up * arrowSpawnHeight;
@@ -113,7 +113,7 @@ public class RangedCombat : MonoBehaviour
 
                 if (projectile != null)
                 {
-                    projectile.Initialize(target, attackDamage);
+                    projectile.Initialize(target, attackDamage, false, gameObject);
                     GetComponent<NetworkUnitState>()?.PlayArrow(target, spawnPosition);
                     Debug.Log($"{gameObject.name} ok fırlattı!");
                 }

@@ -166,6 +166,8 @@ public class Building : MonoBehaviour
                 populationCapacityGranted = true;
             }
         }
+        GetComponent<FogEntity>()?.RefreshVisuals();
+        FogEntity.NotifyStructureChanged();
         Debug.Log(buildingName + " construction completed!");
     }
 }

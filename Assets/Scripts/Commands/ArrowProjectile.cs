@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 
 public class ArrowProjectile : MonoBehaviour
 {
@@ -8,11 +9,17 @@ public class ArrowProjectile : MonoBehaviour
     private UnitHealth target;
     private int damage;
     private bool visualOnly;
+    private GameObject observer;
+    private NetworkRunner sourceRunner;
+    private PlayerRef sourceOwner;
 
-    public void Initialize(UnitHealth newTarget, int newDamage, bool onlyVisual = false)
+    public void Initialize(UnitHealth newTarget, int newDamage, bool onlyVisual = false, GameObject shooter = null)
     {
         target = newTarget;
         visualOnly = onlyVisual;
+        observer = shooter;
+        NetworkObject source = shooter != null ? shooter.GetComponent<NetworkObject>() : null;
+        if (source != null && source.IsValid) { sourceRunner = source.Runner; sourceOwner = source.InputAuthority; }
         damage = newDamage;
 
         Destroy(gameObject, 5f);
@@ -20,7 +27,9 @@ public class ArrowProjectile : MonoBehaviour
 
     private void Update()
     {
-        if (target == null)
+        if (target == null || (sourceRunner != null && !RTSFogOfWar.CanSee(sourceRunner, sourceOwner, target.transform.position)) ||
+            (observer != null && !RTSFogOfWar.CanSee(observer, target.gameObject)) ||
+            (visualOnly && !RTSFogOfWar.LocallyVisible(target.gameObject)))
         {
             Destroy(gameObject);
             return;

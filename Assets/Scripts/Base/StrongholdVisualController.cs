@@ -45,12 +45,10 @@ public sealed class StrongholdVisualController : MonoBehaviour
         level1Building.SetActive(true);
 
         // Level 2'de yeni yapilar eklenir.
-        if (level >= 2)
-            level2Additions.SetActive(true);
+        if (level2Additions != null) level2Additions.SetActive(level >= 2);
 
         // Level 3'te onceki yapilar korunur.
-        if (level >= 3)
-            level3Additions.SetActive(true);
+        if (level3Additions != null) level3Additions.SetActive(level >= 3);
 
         return true;
     }

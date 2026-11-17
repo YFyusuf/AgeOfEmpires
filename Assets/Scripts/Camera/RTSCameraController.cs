@@ -26,6 +26,18 @@ public class RTSCameraController : MonoBehaviour
         float pitch = Mathf.Clamp(transform.eulerAngles.x, 25f, 75f);
         float height = Mathf.Clamp(transform.position.y - ownBase.y, minHeight, maxHeight);
         float distance = height / Mathf.Tan(pitch * Mathf.Deg2Rad);
+        Vector3 backward = -direction;
+        float available = float.PositiveInfinity;
+        if (Mathf.Abs(backward.x) > 0.001f) available = Mathf.Min(available,
+            (backward.x > 0 ? mapSize - ownBase.x : ownBase.x) / Mathf.Abs(backward.x));
+        if (Mathf.Abs(backward.z) > 0.001f) available = Mathf.Min(available,
+            (backward.z > 0 ? mapSize - ownBase.z : ownBase.z) / Mathf.Abs(backward.z));
+        if (distance > available && available > 0.1f)
+        {
+            distance = Mathf.Max(0.1f, available - 0.25f);
+            height = Mathf.Clamp(distance * Mathf.Tan(pitch * Mathf.Deg2Rad), minHeight, maxHeight);
+            pitch = Mathf.Atan2(height, distance) * Mathf.Rad2Deg;
+        }
         transform.rotation = Quaternion.Euler(pitch, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg, 0f);
         transform.position = ownBase - direction * distance + Vector3.up * height;
     }

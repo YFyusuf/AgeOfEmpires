@@ -21,6 +21,7 @@ public class AttackTarget : MonoBehaviour
     private UnitHealth target;
     private bool pursuing;
     public bool HasTarget => target != null;
+    public UnitHealth Target => target;
     private float nextUpdateTime;
 
     private void Awake()
@@ -39,7 +40,7 @@ public class AttackTarget : MonoBehaviour
 
         UnitTeam targetTeam = newTarget.GetComponent<UnitTeam>();
 
-        if (!myTeam.IsEnemy(targetTeam))
+        if (!myTeam.IsEnemy(targetTeam) || !RTSFogOfWar.CanSee(gameObject, newTarget.gameObject))
             return;
 
         GetComponent<ResourceGathering>()?.CancelGathering();
@@ -62,7 +63,8 @@ public class AttackTarget : MonoBehaviour
     private void Update()
     {
         if (!HasAuthority) return;
-        if (target == null || target.CurrentHealth <= 0 || !myTeam.IsEnemy(target.GetComponent<UnitTeam>()))
+        if (target == null || target.CurrentHealth <= 0 || !myTeam.IsEnemy(target.GetComponent<UnitTeam>()) ||
+            !RTSFogOfWar.CanSee(gameObject, target.gameObject) || (GetComponent<NetworkUnitMovement>() != null && !GetComponent<NetworkUnitMovement>().CanPursue(target)))
         { if (target != null) movement.Stop(); CancelAttack(); return; }
 
         if (Time.time < nextUpdateTime)

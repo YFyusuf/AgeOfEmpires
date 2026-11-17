@@ -10,6 +10,7 @@ public class UnitSelection : MonoBehaviour
 
     public static event System.Action SelectionChanged;
     [SerializeField] private UnitData unitData;
+    public UnitData Data => unitData;
     public string DisplayName => unitData != null ? unitData.DisplayName : "Unit";
     public GameObject ringPrefab;
 

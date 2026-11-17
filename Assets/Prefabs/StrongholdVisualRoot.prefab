@@ -47,7 +47,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 047ce1b6dbbcf7749a3e0d3cb86d7a7e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StrongholdVisualController
-  level1Building: {fileID: 8675210761894433609, guid: b01076a2a7faafc498b4d32915506ee1, type: 3}
+  level1Building: {fileID: 6082488838452038621}
   level2Additions: {fileID: 8853011320331016825}
   level3Additions: {fileID: 6055184801651488921}
 --- !u!1 &6055184801651488921

@@ -20,9 +20,11 @@ public sealed class NetworkHouseConstruction : NetworkBehaviour
         if (HasStateAuthority) return;
         if (Built)
         {
+            bool completedNow = !building.isBuilt;
             building.ApplyCompletedVisuals();
             building.isBuilt = true;
             building.constructionStarted = false;
+            if (completedNow) { GetComponent<FogEntity>()?.RefreshVisuals(); FogEntity.NotifyStructureChanged(); }
         }
         else if (Started && !animationStarted)
         {

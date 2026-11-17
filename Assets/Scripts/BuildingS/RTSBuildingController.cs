@@ -70,6 +70,11 @@ public class RTSBuildingController : MonoBehaviour
         if (!Physics.Raycast(ray, out RaycastHit hit, 500f))
             return;
 
+        if (!RTSFogOfWar.LocallyVisible(hit.collider.gameObject))
+        {
+            TerrainCollider terrain = Terrain.activeTerrain != null ? Terrain.activeTerrain.GetComponent<TerrainCollider>() : null;
+            if (terrain == null || !terrain.Raycast(ray, out hit, 1000f)) return;
+        }
         if (!hit.collider.CompareTag("Ground"))
         {
             Debug.Log("You can only build on terrain!");

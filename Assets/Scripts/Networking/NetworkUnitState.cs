@@ -36,7 +36,7 @@ public sealed class NetworkUnitState : NetworkBehaviour
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     private void RPC_Melee()
     {
-        if (!HasStateAuthority) GetComponent<SwordAttackAnimation>()?.PlayAttack();
+        if (!HasStateAuthority && RTSFogOfWar.LocallyVisible(gameObject)) GetComponent<SwordAttackAnimation>()?.PlayAttack();
     }
     public void PlayArrow(UnitHealth target, Vector3 position)
     {
@@ -46,7 +46,7 @@ public sealed class NetworkUnitState : NetworkBehaviour
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     private void RPC_Arrow(NetworkId target, Vector3 position)
     {
-        if (!HasStateAuthority && ranged != null && Runner.TryFindObject(target, out NetworkObject enemy))
+        if (!HasStateAuthority && RTSFogOfWar.LocallyVisible(gameObject) && ranged != null && Runner.TryFindObject(target, out NetworkObject enemy))
             ranged.SpawnVisualArrow(enemy.GetComponent<UnitHealth>(), position);
     }
 }

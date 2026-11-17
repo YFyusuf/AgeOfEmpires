@@ -2032,6 +2032,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e3e552a5bfa10744bc0e61f935f151d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelection
+  unitData: {fileID: 0}
   ringPrefab: {fileID: 7878027422502282977, guid: ec836fcb3cf97434893a90222babc648, type: 3}
 --- !u!114 &147540360
 MonoBehaviour:
@@ -18748,10 +18749,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b02910de1fb88b242bfe5c0959491e88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceManager
-  initialWood: 200
-  initialStone: 200
-  initialGold: 20
-  initialFood: 200
+  initialWood: 2000
+  initialStone: 2000
+  initialGold: 2000
+  initialFood: 2000
   startingPopulationCapacity: 10
   populationPerHouse: 5
   populationCapacity: 0
@@ -19727,6 +19728,7 @@ GameObject:
   - component: {fileID: 1424406727}
   - component: {fileID: 1424406729}
   - component: {fileID: 1424406728}
+  - component: {fileID: 1424406730}
   m_Layer: 0
   m_Name: PhotonManager
   m_TagString: Untagged
@@ -19844,6 +19846,22 @@ MonoBehaviour:
   player1BaseSpawn: {fileID: 1425114997}
   player2BaseSpawn: {fileID: 12653791}
   cameraController: {fileID: 330585548}
+--- !u!114 &1424406730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1424406722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bffbd2bc4a0ab6f418c8c6c51e31fed2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RTSFogOfWar
+  terrain: {fileID: 355862261}
+  fogShader: {fileID: 4800000, guid: 2042eba644c605046928d0f60e95a68b, type: 3}
+  resolution: 128
+  updateInterval: 0.2
 --- !u!1 &1424422895
 GameObject:
   m_ObjectHideFlags: 0
@@ -28118,6 +28136,18 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1987721689}
   m_Mesh: {fileID: 4300002, guid: 2a1270078acdb914ab779a3bde9f983c, type: 3}
+--- !u!114 &1990000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1357296516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2203, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RTSPlayerHUD
 --- !u!1 &2014357604
 GameObject:
   m_ObjectHideFlags: 0
@@ -31636,15 +31666,3 @@ SceneRoots:
   - {fileID: 628009905}
   - {fileID: 1424406724}
   - {fileID: 2063350436}
---- !u!114 &1990000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1357296516}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2203, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::RTSPlayerHUD

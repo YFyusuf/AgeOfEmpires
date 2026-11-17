@@ -45,6 +45,8 @@ public class UnitCommandDispatcher : MonoBehaviour
         if (unit == null || !unit.CanLocalPlayerControl)
             return;
 
+        if (resource != null && !RTSFogOfWar.LocallyVisible(resource.gameObject)) return;
+        if (target != null && !RTSFogOfWar.LocallyVisible(target.gameObject)) return;
         NetworkUnitMovement network = unit.GetComponent<NetworkUnitMovement>();
         if (network != null && network.Object != null && network.Object.IsValid)
         {

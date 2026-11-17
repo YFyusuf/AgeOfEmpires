@@ -47,7 +47,7 @@ public class AutoAttack : MonoBehaviour
             return;
 
         // Oyuncunun verdigi hareket emrini bozma.
-        if (!movement.IsWithinStoppingDistance())
+        if (!movement.IsWithinStoppingDistance() && !(GetComponent<NetworkUnitMovement>()?.IsAutoPatrolling ?? false))
             return;
 
         UnitHealth target = FindNearestEnemy();
@@ -75,7 +75,8 @@ public class AutoAttack : MonoBehaviour
 
             UnitTeam otherTeam = unit.GetComponent<UnitTeam>();
 
-            if (!myTeam.IsEnemy(otherTeam))
+            if (!myTeam.IsEnemy(otherTeam) || !RTSFogOfWar.CanSee(gameObject, unit.gameObject) ||
+                (GetComponent<NetworkUnitMovement>() != null && !GetComponent<NetworkUnitMovement>().CanPursue(unit)))
                 continue;
 
             float distance = Vector3.Distance(

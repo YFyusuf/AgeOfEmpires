@@ -19,7 +19,7 @@ public class BuildingSelection : MonoBehaviour
         {
             // Existing offline buildings remain selectable.
             if (networkObject == null)
-                return true;
+                return !RTSFogOfWar.IsRunning;
 
             // Only the owning player can select a network building.
             return networkObject.IsValid &&

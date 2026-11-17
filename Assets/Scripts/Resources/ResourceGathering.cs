@@ -27,7 +27,7 @@ public class ResourceGathering : MonoBehaviour
     public void CancelGathering() { targetResource = null; gatherTimer = 0f; }
     public void GatherResource(ResourceNode resource)
     {
-        if (!HasAuthority || resource == null || !resource.CanGather) return;
+        if (!HasAuthority || resource == null || !resource.CanGather || !RTSFogOfWar.CanSee(gameObject, resource.gameObject)) return;
         GetComponent<AttackTarget>()?.CancelAttack();
         GetComponent<BuildingConstruction>()?.CancelConstruction();
         CancelGathering();

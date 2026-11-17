@@ -1,0 +1,43 @@
+PASS Unexplored cells begin dark
+PASS Visibility/exploration is independent for each player
+PASS Currently visible cells are transparent in the terrain fog mask
+PASS Exploration memory remains after current vision leaves
+PASS Explored and unexplored areas use distinct fog opacity
+PASS Fusion Single starts an authoritative local simulation without a Photon room
+PASS Legacy offline Stronghold visuals and upgrades stay separate from the network bases
+PASS URP terrain fog shader compiles without errors
+PASS Network Stronghold starts at Level 1 with valid cumulative Level 3 references
+PASS Fence LOD remains visible from the RTS camera distance
+PASS Inner and outer fences have four entrances each
+PASS All eight starting entrances have complete NavMesh paths across them
+PASS Generated fence segments are visual only and do not block units
+PASS Upgrade costs come from the configured ScriptableObject
+PASS Owned Stronghold sends the upgrade RPC
+PASS Host RPC upgrades to Level 2 and charges exactly the owner's cost
+PASS Other owner's Stronghold level and resources remain unchanged
+PASS Non-owner cannot submit an upgrade request
+PASS Duplicate upgrade sequence does not charge or advance twice
+PASS Insufficient resources reject the upgrade without losing resources
+PASS Level 2 exposes the existing Level 3 cost
+PASS Level 3 state and boundary expansion apply together
+PASS Level 1 and Level 2 buildings remain active after Level 3
+PASS Expanded fences retain eight usable entrances inside terrain
+PASS Level 3 rejects further upgrades without spending
+PASS Production in unseen terrain is rejected before spending or probing occupancy
+PASS Existing network production accepts a visible clear location
+PASS Existing production still spawns the owned Worker and charges exactly once
+PASS Existing House construction still completes through the Host and grants only its owner +5 capacity
+PASS Local player's base is visible while the opposing base remains unseen
+PASS Fewer than ten Soldiers do not start automatic patrol
+PASS Ten Soldiers allocate 20–30 percent to a reachable Stronghold perimeter route
+PASS Worker, Builder and Archer do not inflate the Soldier patrol quota
+PASS Unseen enemy is hidden and rejected by authoritative visibility queries
+PASS Hidden enemy health canvases are disabled locally
+PASS A direct attack command cannot acquire an unseen enemy
+PASS Patrolling Soldier detects a visible threat while moving and enters existing combat
+PASS Guard drops an unseen/distant target and retains its patrol assignment
+PASS Manual movement overrides patrol and starts the reassignment cooldown
+PASS Patrol reconciliation does not immediately overwrite the manual order
+PASS A Soldier death below the threshold removes automatic patrol assignments
+PASS Actual RTS camera keeps the base in frame after map-bound clamping
+NOT RUN: two-machine Host/Client replication, delayed RPC delivery and late join snapshot.
