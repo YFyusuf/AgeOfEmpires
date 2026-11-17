@@ -24,6 +24,7 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
     [Header("Terrain")]
     [SerializeField] private Terrain terrain;
 
+    private readonly List<Vector3> occupiedSpawns = new();
     private NetworkRunner runner;
     private bool matchSpawned;
 
@@ -162,7 +163,7 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
         PlayerRef owner)
     {
         Vector3 position =
-            spawnPoint.TransformPoint(localOffset);
+            spawnPoint.position + spawnPoint.rotation * localOffset;
 
         float terrainHeight =
             terrain.SampleHeight(position) +
@@ -211,13 +212,9 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
         PlayerRef owner)
     {
         Vector3 desiredPosition =
-            spawnPoint.TransformPoint(localOffset);
+            spawnPoint.position + spawnPoint.rotation * localOffset;
 
-        if (!NavMesh.SamplePosition(
-            desiredPosition,
-            out NavMeshHit hit,
-            4f,
-            NavMesh.AllAreas))
+        if (!TryFindUnitPosition(prefab, desiredPosition, spawnPoint.position, out Vector3 position))
         {
             Debug.LogError(
                 $"No NavMesh spawn point for {prefab.name} " +
@@ -228,7 +225,7 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
 
         NetworkObject spawned = runner.Spawn(
             prefab,
-            hit.position,
+            position,
             spawnPoint.rotation,
             owner
         );
@@ -241,8 +238,34 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
             return;
         }
 
+        occupiedSpawns.Add(position);
         // Count only successfully spawned units.
         spawnedUnitCounts[owner]++;
+    }
+
+    private bool TryFindUnitPosition(NetworkObject prefab, Vector3 desired, Vector3 basePosition, out Vector3 position)
+    {
+        // Project onto terrain before sampling: spawn markers may be at y=0.
+        for (int attempt = 0; attempt < 129; attempt++)
+        {
+            float angle = attempt * 2.399963f;
+            float radius = attempt == 0 ? 0f : 1.5f * Mathf.Sqrt(attempt);
+            Vector3 candidate = desired + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+            candidate.y = terrain.SampleHeight(candidate) + terrain.transform.position.y;
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1f, NavMesh.AllAreas)) continue;
+            Vector3 delta = hit.position - basePosition;
+            delta.y = 0f;
+            if (delta.sqrMagnitude > 35f * 35f) continue;
+            bool separated = true;
+            foreach (Vector3 occupied in occupiedSpawns)
+                if ((occupied - hit.position).sqrMagnitude < 2.5f * 2.5f) { separated = false; break; }
+            if (!separated || !NetworkSpawnPosition.IsClear(hit.position, prefab)) continue;
+            position = hit.position;
+            return true;
+        }
+        position = default;
+        Debug.LogError($"No distinct walkable spawn near base {basePosition}; desired={desired}, prefab={prefab.name}. Check terrain/NavMesh coverage.");
+        return false;
     }
 
     private void InitializePlayerPopulations()

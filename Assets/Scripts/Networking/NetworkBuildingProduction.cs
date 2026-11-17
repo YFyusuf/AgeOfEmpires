@@ -1,5 +1,3 @@
-
-using System.Collections;
 using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
@@ -14,228 +12,128 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
         public UnitData unitData;
         public NetworkObject networkPrefab;
     }
-
     private struct ProductionOrder
     {
-        public int optionIndex;
+        public ProductionOption option;
         public Vector3 position;
-
-        public ProductionOrder(int index, Vector3 spawnPosition)
-        {
-            optionIndex = index;
-            position = spawnPosition;
-        }
     }
-
-    [Header("Available Network Units")]
-    [SerializeField]
-    private List<ProductionOption> options = new();
-
-    [Header("Spawn Validation")]
-    [SerializeField, Min(1f)]
-    private float maxSpawnDistance = 40f;
-
-    private readonly Queue<ProductionOrder> productionQueue = new();
-    private Coroutine productionCoroutine;
+    [SerializeField] private List<ProductionOption> options = new();
+    [SerializeField, Min(1f)] private float maxSpawnDistance = 40f;
+    private readonly Queue<ProductionOrder> orders = new();
+    private TickTimer completion;
+    private PlayerRef productionOwner;
+    public override void Spawned() { productionOwner = Object.InputAuthority; }
+    private int nextRequestId;
+    private int lastRequestId;
 
     public bool RequestProduction(UnitData unit, Vector3 position)
     {
-        if (Object == null ||
-            !Object.IsValid ||
-            !Object.HasInputAuthority ||
-            unit == null)
-        {
-            return false;
-        }
-
-        int index = FindOptionIndex(unit);
-
-        if (index < 0)
-            return false;
-
+        if (Object == null || !Object.IsValid || !Object.HasInputAuthority) return false;
+        int index = options.FindIndex(option => option.unitData == unit);
+        if (index < 0) { ShowFailure("Unit network prefab is not configured."); return false; }
         if (Object.HasStateAuthority)
-            return QueueProduction(index, position);
-
-        RPC_RequestProduction(index, position);
-        return true;
-    }
-
-    private int FindOptionIndex(UnitData unit)
-    {
-        for (int i = 0; i < options.Count; i++)
         {
-            if (options[i].unitData == unit)
-                return i;
+            string error = QueueProduction(index, position);
+            if (error != null) ShowFailure(error);
+            return error == null;
         }
-
-        return -1;
+        RPC_RequestProduction(++nextRequestId, index, position);
+        return true; // Submitted; only the Host response determines acceptance.
     }
 
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
-    private void RPC_RequestProduction(
-        int optionIndex,
-        Vector3 position)
+    private void RPC_RequestProduction(int requestId, int index, Vector3 position)
     {
-        QueueProduction(optionIndex, position);
+        if (requestId <= lastRequestId) return;
+        lastRequestId = requestId;
+        RPC_ProductionResult(QueueProduction(index, position) ?? "");
     }
 
-    private bool QueueProduction(int index, Vector3 position)
+    [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+    private void RPC_ProductionResult(string error)
     {
-        if (!Object.HasStateAuthority ||
-            index < 0 ||
-            index >= options.Count)
-        {
-            return false;
-        }
+        if (!string.IsNullOrEmpty(error)) ShowFailure(error);
+    }
 
+    private static void ShowFailure(string error)
+    {
+        Debug.LogWarning(error);
+        ProductionWarningUI.Instance?.ShowWarning(error);
+    }
+
+    private string QueueProduction(int index, Vector3 position)
+    {
+        if (!Object.HasStateAuthority || index < 0 || index >= options.Count)
+            return "Invalid production request.";
         ProductionOption option = options[index];
-
-        if (option.unitData == null ||
-            option.networkPrefab == null ||
-            !IsUnitAllowed(option.unitData))
-        {
-            return false;
-        }
-
-        Vector3 difference = position - transform.position;
-        difference.y = 0f;
-
-        if (difference.magnitude > maxSpawnDistance)
-        {
-            Debug.LogWarning("Spawn location is too far.");
-            return false;
-        }
-
-        if (!NavMesh.SamplePosition(
-                position,
-                out NavMeshHit hit,
-                1.5f,
-                NavMesh.AllAreas))
-        {
-            Debug.LogWarning("Invalid network spawn position.");
-            return false;
-        }
-
-        NetworkPlayerEconomy economy = FindOwnerEconomy();
-
-        if (economy == null)
-        {
-            Debug.LogWarning("Player economy not found.");
-            return false;
-        }
-
-        ResourceCost cost = ResourceCost.FromSingle(
-            option.unitData.costType,
-            option.unitData.costAmount
-        );
-
-        if (!economy.TryReservePopulation())
-        {
-            Debug.LogWarning("Player population limit reached.");
-            return false;
-        }
-
-        if (!economy.TrySpendResources(cost))
+        UnitProduction production = GetComponent<UnitProduction>();
+        if (option.unitData == null || option.networkPrefab == null || production == null)
+            return "Unit network prefab is not configured.";
+        bool allowed = false;
+        foreach (UnitData unit in production.AvailableUnits)
+            if (unit == option.unitData) allowed = true;
+        if (!allowed) return "Unit is not available at this building.";
+        if (!NetworkSpawnPosition.IsFinite(position)) return "Invalid spawn location.";
+        Vector3 delta = position - transform.position;
+        delta.y = 0f;
+        if (delta.sqrMagnitude > maxSpawnDistance * maxSpawnDistance)
+            return "Spawn location is too far.";
+        if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ||
+            !NetworkSpawnPosition.IsClear(hit.position, option.networkPrefab))
+            return "Spawn location is blocked or outside the NavMesh.";
+        NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(Runner, Object.InputAuthority);
+        if (economy == null) return "Player economy is not ready.";
+        if (!economy.TryReservePopulation()) return "Population limit reached! Build a House.";
+        if (!economy.TrySpendResources(ResourceCost.FromSingle(option.unitData.costType, option.unitData.costAmount)))
         {
             economy.ReleasePopulation();
-            Debug.LogWarning("Player cannot afford production.");
-            return false;
+            return "Not enough resources!";
         }
-
-        productionQueue.Enqueue(
-            new ProductionOrder(index, hit.position)
-        );
-
-        if (productionCoroutine == null)
-            productionCoroutine = StartCoroutine(ProcessQueue());
-
-        Debug.Log(
-            $"Network production queued: {option.unitData.unitName}"
-        );
-
-        return true;
-    }
-
-    private bool IsUnitAllowed(UnitData unit)
-    {
-        UnitProduction production = GetComponent<UnitProduction>();
-
-        if (production == null)
-            return false;
-
-        foreach (UnitData available in production.AvailableUnits)
-        {
-            if (available == unit)
-                return true;
-        }
-
-        return false;
-    }
-
-    private NetworkPlayerEconomy FindOwnerEconomy()
-    {
-        NetworkPlayerEconomy[] economies =
-            FindObjectsByType<NetworkPlayerEconomy>(
-                FindObjectsSortMode.None
-            );
-
-        foreach (NetworkPlayerEconomy economy in economies)
-        {
-            if (economy != null &&
-                economy.Object != null &&
-                economy.Object.IsValid &&
-                economy.Owner == Object.InputAuthority)
-            {
-                return economy;
-            }
-        }
-
+        orders.Enqueue(new ProductionOrder { option = option, position = hit.position });
+        if (orders.Count == 1) StartNext();
         return null;
     }
 
-    private IEnumerator ProcessQueue()
+    private void StartNext()
     {
-        while (productionQueue.Count > 0)
+        completion = TickTimer.CreateFromSeconds(Runner, Mathf.Max(0f, orders.Peek().option.unitData.productionTime));
+    }
+
+    public override void FixedUpdateNetwork()
+    {
+        if (!HasStateAuthority || orders.Count == 0 || !completion.Expired(Runner)) return;
+        ProductionOrder order = orders.Peek();
+        NetworkObject spawned = null;
+        try
         {
-            ProductionOrder order = productionQueue.Peek();
-            ProductionOption option = options[order.optionIndex];
-
-            yield return new WaitForSeconds(
-                Mathf.Max(0f, option.unitData.productionTime)
-            );
-
-            NetworkObject spawned = Runner.Spawn(
-                option.networkPrefab,
-                order.position,
-                transform.rotation,
-                Object.InputAuthority
-            );
-
-            if (spawned == null)
-            {
-                NetworkPlayerEconomy economy = FindOwnerEconomy();
-
-                if (economy != null)
-                {
-                    economy.ReleasePopulation();
-                    economy.TryAddResource(
-                        option.unitData.costType,
-                        option.unitData.costAmount
-                    );
-                }
-
-                Debug.LogError("Network unit spawn failed.");
-            }
-            else
-            {
-                Debug.Log(
-                    $"Network unit produced: {option.unitData.unitName}"
-                );
-            }
-
-            productionQueue.Dequeue();
+            if (NavMesh.SamplePosition(order.position, out NavMeshHit hit, 1f, NavMesh.AllAreas) &&
+                NetworkSpawnPosition.IsClear(hit.position, order.option.networkPrefab))
+                spawned = Runner.Spawn(order.option.networkPrefab, hit.position, transform.rotation, Object.InputAuthority);
         }
+        catch (System.Exception exception) { Debug.LogException(exception, this); }
+        orders.Dequeue();
+        if (spawned == null)
+        {
+            Refund(Runner, Object.InputAuthority, order);
+            RPC_ProductionResult("Unit spawn failed. Resources and population refunded.");
+        }
+        else
+            Debug.Log($"Produced {order.option.unitData.unitName}: id={spawned.Id}, owner={spawned.InputAuthority}, position={spawned.transform.position}", spawned);
+        if (orders.Count > 0) StartNext();
+    }
 
-        productionCoroutine = null;
+    private static void Refund(NetworkRunner runner, PlayerRef owner, ProductionOrder order)
+    {
+        NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(runner, owner);
+        if (economy == null) return;
+        economy.ReleasePopulation();
+        economy.TryAddResource(order.option.unitData.costType, order.option.unitData.costAmount);
+    }
+
+    public override void Despawned(NetworkRunner runner, bool hasState)
+    {
+        if (runner.IsServer)
+            while (orders.Count > 0) Refund(runner, productionOwner, orders.Dequeue());
+        orders.Clear();
     }
 }

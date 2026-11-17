@@ -63,7 +63,7 @@ public class UnitProduction : MonoBehaviour
 
         // NETWORK PRODUCTION
         // Network buildings send production requests to the Host.
-        if (networkProduction != null)
+        if (networkProduction != null && networkProduction.Object != null && networkProduction.Object.IsValid)
         {
             return networkProduction.RequestProduction(
                 unit,
@@ -108,6 +108,7 @@ public class UnitProduction : MonoBehaviour
                 unit.costAmount))
         {
             Debug.LogWarning("Not enough resources!");
+            ProductionWarningUI.Instance?.ShowWarning("Not enough resources!");
             return false;
         }
 

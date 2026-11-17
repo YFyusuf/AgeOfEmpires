@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 using UnityEngine.InputSystem;
 
 public class RTSBuildingController : MonoBehaviour
@@ -8,6 +9,8 @@ public class RTSBuildingController : MonoBehaviour
 
     [Header("Building Settings")]
     public GameObject housePrefab;
+    [SerializeField] private NetworkObject networkHousePrefab;
+    public NetworkObject NetworkHousePrefab => networkHousePrefab;
     public LayerMask groundLayer = ~0;
 
     private bool buildMode = false;
@@ -81,6 +84,13 @@ public class RTSBuildingController : MonoBehaviour
             return;
         }
 
+        NetworkUnitMovement networkBuilder = builder.GetComponent<NetworkUnitMovement>();
+        if (networkBuilder != null && networkBuilder.Object != null && networkBuilder.Object.IsValid)
+        {
+            networkBuilder.RequestHouse(hit.point);
+            buildMode = false;
+            return;
+        }
         GameObject newHouse = Instantiate(
             housePrefab,
             hit.point,
@@ -123,7 +133,8 @@ command.Execute();
             BuildingConstruction builder =
                 unit.GetComponent<BuildingConstruction>();
 
-            if (builder != null)
+            NetworkObject ownership = unit.GetComponent<NetworkObject>();
+            if (builder != null && (ownership == null || (ownership.IsValid && ownership.HasInputAuthority)))
                 return builder;
         }
 

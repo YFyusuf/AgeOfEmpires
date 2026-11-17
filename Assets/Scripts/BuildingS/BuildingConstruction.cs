@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 
 [RequireComponent(typeof(UnitMovement))]
 public class BuildingConstruction : MonoBehaviour
@@ -9,6 +10,7 @@ public class BuildingConstruction : MonoBehaviour
 
     private UnitMovement movement;
     private Building targetBuilding;
+    private Bounds constructionBounds;
     private float buildTimer;
     private bool animationStarted;
 
@@ -19,6 +21,10 @@ public class BuildingConstruction : MonoBehaviour
 
     public void Build(Building building)
     {
+        NetworkObject unit = GetComponent<NetworkObject>();
+        NetworkObject target = building != null ? building.GetComponent<NetworkObject>() : null;
+        if (unit != null && unit.IsValid && (!unit.HasStateAuthority || target == null ||
+            !target.IsValid || target.InputAuthority != unit.InputAuthority)) return;
         if (building == null || building.isBuilt)
             return;
 
@@ -36,6 +42,7 @@ public class BuildingConstruction : MonoBehaviour
         animationStarted = false;
 
         Bounds bounds = building.GetVisualBounds();
+        constructionBounds = bounds;
 
         Vector3 direction = transform.position - bounds.center;
         direction.y = 0f;
@@ -62,11 +69,20 @@ public class BuildingConstruction : MonoBehaviour
 
     private void Update()
     {
+        NetworkObject unit = GetComponent<NetworkObject>();
+        if (unit != null && unit.IsValid && !unit.HasStateAuthority) return;
         if (targetBuilding == null)
             return;
 
         if (!movement.IsWithinStoppingDistance())
             return;
+
+        Bounds bounds = constructionBounds;
+        Vector3 closest = bounds.ClosestPoint(transform.position);
+        Vector3 distance = transform.position - closest;
+        distance.y = 0f;
+        if (distance.sqrMagnitude > (buildDistance + movement.AgentRadius + 1f) *
+            (buildDistance + movement.AgentRadius + 1f)) return;
 
         movement.Stop();
 

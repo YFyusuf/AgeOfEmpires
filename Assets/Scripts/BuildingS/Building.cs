@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 using System.Collections;
 
 public class Building : MonoBehaviour
@@ -110,6 +111,9 @@ public class Building : MonoBehaviour
 
     public bool StartConstruction()
     {
+        NetworkObject networkObject = GetComponent<NetworkObject>();
+        // Network placement pays through the owner's economy before issuing BuildCommand.
+        if (networkObject != null && networkObject.IsValid) return false;
         if (isBuilt || constructionStarted || !CanBuild())
             return false;
 
@@ -120,11 +124,19 @@ public class Building : MonoBehaviour
         return true;
     }
 
+    public void ApplyCompletedVisuals()
+    {
+        if (constructionAnimation != null) StopCoroutine(constructionAnimation);
+        constructionAnimation = null;
+        transform.localScale = originalScale;
+        foreach (Renderer visual in visualRenderers)
+            if (visual != null) visual.enabled = true;
+    }
+
     public void CompleteConstruction()
     {
-        Debug.Log("CompleteConstruction çaðrýldý: " + buildingName);
-    Debug.Log("isBuilt: " + isBuilt);
-    Debug.Log("grantsPopulationCapacity: " + grantsPopulationCapacity);
+        NetworkObject networkObject = GetComponent<NetworkObject>();
+        if (networkObject != null && networkObject.IsValid && !networkObject.HasStateAuthority) return;
         if (isBuilt) return;
 
         if (constructionAnimation != null)
@@ -137,13 +149,22 @@ public class Building : MonoBehaviour
             if (visual != null) visual.enabled = true;
         isBuilt = true;
         constructionStarted = false;
-        if (grantsPopulationCapacity &&
-    !populationCapacityGranted &&
-    ResourceManager.Instance != null)
+        if (grantsPopulationCapacity && !populationCapacityGranted)
         {
-            ResourceManager.Instance.IncreasePopulationCapacity(
-                ResourceManager.Instance.populationPerHouse);
-            populationCapacityGranted = true;
+            if (networkObject != null && networkObject.IsValid)
+            {
+                NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(networkObject.Runner, networkObject.InputAuthority);
+                if (economy != null)
+                {
+                    economy.IncreasePopulationCapacity(5);
+                    populationCapacityGranted = true;
+                }
+            }
+            else if (ResourceManager.Instance != null)
+            {
+                ResourceManager.Instance.IncreasePopulationCapacity(ResourceManager.Instance.populationPerHouse);
+                populationCapacityGranted = true;
+            }
         }
         Debug.Log(buildingName + " construction completed!");
     }

@@ -8,10 +8,82 @@ using UnityEngine.AI;
 public sealed class NetworkUnitMovement : NetworkBehaviour
 {
     private UnitMovement movement;
+    private NavMeshAgent agent;
+    public override void Spawned()
+    {
+        Vector3 position = transform.position;
+        agent.enabled = Object.HasStateAuthority;
+        if (agent.enabled && !agent.Warp(position))
+            Debug.LogError($"Cannot place network unit {Object.Id} at {position}", this);
+        int visibleRenderers = 0;
+        foreach (Renderer visual in GetComponentsInChildren<Renderer>())
+            if (visual.enabled && visual.gameObject.activeInHierarchy) visibleRenderers++;
+        if (visibleRenderers == 0) Debug.LogError($"Network unit {Object.Id} has no active renderers.", this);
+        Debug.Log($"Unit replica {Object.Id}: owner={Object.InputAuthority}, position={position}, stateAuthority={Object.HasStateAuthority}", this);
+    }
+    public void RequestHouse(Vector3 position)
+    {
+        if (Object == null || !Object.IsValid || !Object.HasInputAuthority || GetComponent<BuildingConstruction>() == null) return;
+        RPC_RequestHouse(position);
+    }
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    private void RPC_RequestHouse(Vector3 position)
+    {
+        RTSBuildingController controller = FindFirstObjectByType<RTSBuildingController>();
+        BuildingConstruction builder = GetComponent<BuildingConstruction>();
+        if (controller == null || builder == null || !NetworkSpawnPosition.IsFinite(position)) return;
+        NetworkObject prefab = controller.NetworkHousePrefab;
+        if (prefab == null) { RPC_BuildFailure("Network House prefab is missing."); return; }
+        if ((position - transform.position).sqrMagnitude > 1600f ||
+            !NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ||
+            !NetworkSpawnPosition.IsClear(hit.position, prefab))
+        { RPC_BuildFailure("Invalid House location."); return; }
+        Building settings = prefab.GetComponent<Building>();
+        NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(Runner, Object.InputAuthority);
+        if (settings == null || economy == null) return;
+        if (!economy.TrySpendResources(ResourceCost.FromSingle(settings.costType, settings.buildCost)))
+        { RPC_BuildFailure("Not enough resources!"); return; }
+        NavMeshPath path = new NavMeshPath();
+        if (!NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path) ||
+            path.status != NavMeshPathStatus.PathComplete)
+        {
+            economy.TryAddResource(settings.costType, settings.buildCost);
+            RPC_BuildFailure("Builder cannot reach the House location.");
+            return;
+        }
+        NetworkObject house = null;
+        try
+        {
+            house = Runner.Spawn(prefab, hit.position, Quaternion.identity, Object.InputAuthority);
+            if (house != null)
+            {
+                Building building = house.GetComponent<Building>();
+                building.constructionStarted = true;
+                new BuildCommand(builder, building).Execute();
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogException(exception, this);
+            if (house != null) Runner.Despawn(house);
+            house = null;
+        }
+        if (house == null)
+        {
+            economy.TryAddResource(settings.costType, settings.buildCost);
+            RPC_BuildFailure("House spawn failed. Resources refunded.");
+        }
+    }
+    [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
+    private void RPC_BuildFailure(string message) => ProductionWarningUI.Instance?.ShowWarning(message);
+
 
     private void Awake()
     {
         movement = GetComponent<UnitMovement>();
+        agent = GetComponent<NavMeshAgent>();
+        // Fusion sets the spawn transform after Awake; prevent premature snapping.
+        agent.enabled = false;
     }
 
     public void RequestMove(Vector3 destination)

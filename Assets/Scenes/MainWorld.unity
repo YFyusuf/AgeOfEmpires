@@ -4410,6 +4410,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RTSBuildingController
   mainCamera: {fileID: 330585545}
   housePrefab: {fileID: 4637899505770374537, guid: 7c41964487b21dc4997089d9294c86f1, type: 3}
+  networkHousePrefab: {fileID: 910000000000000001, guid: 328650cf41dd4ba4bfb2dd77e3866412, type: 3}
   groundLayer:
     serializedVersion: 2
     m_Bits: 4294967295

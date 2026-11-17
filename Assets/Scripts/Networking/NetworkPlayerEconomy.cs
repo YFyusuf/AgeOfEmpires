@@ -25,6 +25,14 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
     [Networked] public int Population { get; set; }
     [Networked] public int PopulationCapacity { get; set; }
 
+    public static NetworkPlayerEconomy Find(NetworkRunner runner, PlayerRef owner)
+    {
+        foreach (NetworkPlayerEconomy economy in FindObjectsByType<NetworkPlayerEconomy>(FindObjectsSortMode.None))
+            if (economy.Object != null && economy.Object.IsValid && economy.Runner == runner && economy.Owner == owner)
+                return economy;
+        return null;
+    }
+
     public PlayerRef Owner => Object.InputAuthority;
 
     public override void Spawned()

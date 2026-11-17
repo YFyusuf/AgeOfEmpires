@@ -24,7 +24,8 @@ public class SpawnLocationSelectionController : MonoBehaviour
     private UnitData pendingUnit;
     private bool isSelectingLocation;
 
-    public bool IsSelectingLocation => isSelectingLocation;
+    private bool consumePlacementRelease;
+    public bool IsSelectingLocation => isSelectingLocation || consumePlacementRelease;
 
     private void Awake()
     {
@@ -75,6 +76,8 @@ public class SpawnLocationSelectionController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (consumePlacementRelease && Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
+            consumePlacementRelease = false;
         if (!isSelectingLocation)
             return;
 
@@ -134,6 +137,7 @@ public class SpawnLocationSelectionController : MonoBehaviour
             return;
         }
 
+        consumePlacementRelease = true;
         bool queued = pendingProduction.TryQueueUnit(
             pendingUnit,
             navHit.position
@@ -150,10 +154,6 @@ public class SpawnLocationSelectionController : MonoBehaviour
         }
         else
         {
-            // Close the production panel through its selection event.
-            if (BuildingSelection.SelectedBuilding != null)
-                BuildingSelection.SelectedBuilding.Deselect();
-
             Debug.LogWarning(
                 "Production request failed. Placement cancelled."
             );
