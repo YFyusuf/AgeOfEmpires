@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 using UnityEngine.InputSystem;
 
 public class UnitCombat : MonoBehaviour
@@ -8,12 +9,15 @@ public class UnitCombat : MonoBehaviour
     [SerializeField] private float attackRange = 2.5f;
     [SerializeField] private float attackCooldown = 1.5f;
 
+    public float Range => attackRange;
+    private NetworkObject networkObject;
     private float nextAttackTime;
     private UnitTeam myTeam;
     private SwordAttackAnimation swordAnimation;
 
     private void Awake()
     {
+        networkObject = GetComponent<NetworkObject>();
         myTeam = GetComponent<UnitTeam>();
         swordAnimation = GetComponent<SwordAttackAnimation>();
     }
@@ -39,7 +43,8 @@ public class UnitCombat : MonoBehaviour
 
     public void Attack(UnitHealth target)
     {
-        if (target == null || myTeam == null)
+        if (networkObject != null && (!networkObject.IsValid || !networkObject.HasStateAuthority)) return;
+        if (target == null || target.CurrentHealth <= 0 || myTeam == null)
             return;
 
         UnitTeam targetTeam = target.GetComponent<UnitTeam>();
@@ -62,6 +67,7 @@ public class UnitCombat : MonoBehaviour
         if (swordAnimation != null)
             swordAnimation.PlayAttack();
 
+        GetComponent<NetworkUnitState>()?.PlayMelee();
         target.TakeDamage(attackDamage);
 
         nextAttackTime = Time.time + attackCooldown;

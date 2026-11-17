@@ -7,7 +7,7 @@ public class UnitCommandDispatcher : MonoBehaviour
         UnitSelection unit,
         Vector3 destination)
     {
-        if (unit == null)
+        if (unit == null || !unit.CanLocalPlayerControl)
             return;
 
         // Network birimleri hareket istegini
@@ -42,8 +42,17 @@ public class UnitCommandDispatcher : MonoBehaviour
         UnitHealth target,
         Vector3 destination)
     {
-        if (unit == null)
+        if (unit == null || !unit.CanLocalPlayerControl)
             return;
+
+        NetworkUnitMovement network = unit.GetComponent<NetworkUnitMovement>();
+        if (network != null && network.Object != null && network.Object.IsValid)
+        {
+            if (resource != null) network.RequestGather(resource);
+            else if (target != null) network.RequestAttack(target);
+            else network.RequestMove(destination);
+            return;
+        }
 
         UnitMovement movement =
             unit.GetComponent<UnitMovement>();

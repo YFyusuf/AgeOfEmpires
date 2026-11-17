@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class RTSCameraController : MonoBehaviour
@@ -16,10 +17,25 @@ public class RTSCameraController : MonoBehaviour
     [Header("Map Bounds")]
     public float mapSize = 200f;
 
+    public void FocusBase(Vector3 ownBase, Vector3 enemyBase)
+    {
+        Vector3 direction = enemyBase - ownBase;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.01f) return;
+        direction.Normalize();
+        float pitch = Mathf.Clamp(transform.eulerAngles.x, 25f, 75f);
+        float height = Mathf.Clamp(transform.position.y - ownBase.y, minHeight, maxHeight);
+        float distance = height / Mathf.Tan(pitch * Mathf.Deg2Rad);
+        transform.rotation = Quaternion.Euler(pitch, Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg, 0f);
+        transform.position = ownBase - direction * distance + Vector3.up * height;
+    }
+
     void Update()
     {
         if (Keyboard.current == null || Mouse.current == null)
             return;
+
+        bool pointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
         // WASD Movement
         Vector3 forward = transform.forward;
@@ -55,7 +71,7 @@ public class RTSCameraController : MonoBehaviour
 
         // Left Mouse Drag
         // Shift basiliyken kamera suruklenmez.
-        if (Mouse.current.leftButton.isPressed && !shiftPressed)
+        if (Mouse.current.leftButton.isPressed && !shiftPressed && !pointerOverUI)
         {
             Vector2 mouseDelta =
                 Mouse.current.delta.ReadValue();
@@ -74,7 +90,7 @@ public class RTSCameraController : MonoBehaviour
         Vector2 mousePosition =
             Mouse.current.position.ReadValue();
 
-        if (cam != null && cam.pixelRect.Contains(mousePosition))
+        if (cam != null && cam.pixelRect.Contains(mousePosition) && !pointerOverUI)
         {
             float scroll =
                 Mouse.current.scroll.ReadValue().y;

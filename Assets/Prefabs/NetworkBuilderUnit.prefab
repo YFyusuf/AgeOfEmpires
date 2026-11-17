@@ -454,6 +454,8 @@ GameObject:
   - component: {fileID: 2161642284949579209}
   - component: {fileID: 3399350879284432045}
   - component: {fileID: 6496292784053931326}
+  - component: {fileID: 915000000000000001}
+  - component: {fileID: 915000000000000002}
   m_Layer: 3
   m_Name: NetworkBuilderUnit
   m_TagString: Unit
@@ -561,6 +563,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelection
   ringPrefab: {fileID: 7878027422502282977, guid: ec836fcb3cf97434893a90222babc648, type: 3}
+  unitData: {fileID: 11400000, guid: ba1becc174fd6bb4b811f6cc626dae31, type: 2}
 --- !u!114 &3737431419612653639
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -684,6 +687,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 2161642284949579209}
   - {fileID: 6496292784053931326}
+  - {fileID: 915000000000000001}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &6496292784053931326
 MonoBehaviour:
@@ -1777,3 +1781,28 @@ Transform:
   - {fileID: 8004390263238246840}
   m_Father: {fileID: 5586660240908301349}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &915000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806132415188494075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2201, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
+--- !u!114 &915000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806132415188494075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b41ec1304be064d4c9a273be9d08e2d5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UnitTeam
+  teamId: 1

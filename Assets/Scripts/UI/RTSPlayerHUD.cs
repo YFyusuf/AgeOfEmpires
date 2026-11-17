@@ -1,0 +1,194 @@
+using System.Collections.Generic;
+using System.Linq;
+using Fusion;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Scene-owned HUD. Its Canvas, labels and icons are created together; no Inspector wiring.
+public sealed class RTSPlayerHUD : MonoBehaviour
+{
+    private GameObject canvasObject;
+    private GameObject selectedPanel;
+    private GameObject resourcePanel;
+    private Text selectedTitle;
+    private Text selectedNames;
+    private Text toggleText;
+    private readonly Text[] amounts = new Text[4];
+    private NetworkPlayerEconomy economy;
+    private ResourceManager offline;
+    private NetworkRunner runner;
+    private Font font;
+    private Sprite rounded;
+    private Texture2D roundedTexture;
+    private readonly List<Sprite> iconSprites = new();
+    private readonly List<Texture2D> iconTextures = new();
+    private readonly Color ink = new Color(0.89f, 0.94f, 1f);
+    private readonly Color muted = new Color(0.53f, 0.66f, 0.77f);
+
+    private void Awake()
+    {
+        font = UnityEngine.Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        rounded = MakeRounded();
+        canvasObject = new GameObject("Player HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.transform.SetParent(transform, false);
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 5;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+        RectTransform root = canvasObject.GetComponent<RectTransform>();
+        selectedPanel = Panel(root, "Selected units", new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(390f, 94f), new Vector2(0.5f, 0f));
+        selectedTitle = Label(selectedPanel.transform, "SELECTED UNIT", new Vector2(18, -14), new Vector2(354, 20), 13, muted);
+        selectedNames = Label(selectedPanel.transform, "", new Vector2(18, -39), new Vector2(354, 42), 23, ink);
+        selectedNames.resizeTextForBestFit = true;
+        selectedNames.resizeTextMinSize = 15;
+        selectedNames.resizeTextMaxSize = 23;
+        selectedPanel.SetActive(false);
+
+        resourcePanel = Panel(root, "Resources", new Vector2(1f, 0.65f), new Vector2(-24, 0), new Vector2(254, 286), new Vector2(1f, 0.5f));
+        Label(resourcePanel.transform, "KAYNAKLAR", new Vector2(20, -20), new Vector2(190, 24), 15, muted);
+        string[] names = { "Odun", "Taş", "Altın", "Yiyecek" };
+        Color[] colors = { new Color(0.56f, 0.78f, 0.52f), new Color(0.60f, 0.72f, 0.83f), new Color(0.95f, 0.75f, 0.30f), new Color(0.93f, 0.53f, 0.39f) };
+        for (int i = 0; i < 4; i++)
+        {
+            float y = -66 - i * 51;
+            Image icon = ImageAt(resourcePanel.transform, "Resource icon", new Vector2(20, y), new Vector2(24, 24));
+            icon.sprite = MakeIcon(i);
+            icon.color = colors[i];
+            icon.raycastTarget = false;
+            Label(resourcePanel.transform, names[i], new Vector2(57, y), new Vector2(94, 24), 18, ink);
+            amounts[i] = Label(resourcePanel.transform, "—", new Vector2(148, y), new Vector2(86, 24), 20, ink);
+            amounts[i].alignment = TextAnchor.MiddleRight;
+        }
+        GameObject toggle = Panel(root, "Toggle resources", new Vector2(1, 0.65f), new Vector2(-24, 168), new Vector2(48, 42), new Vector2(1, 0.5f));
+        Button button = toggle.AddComponent<Button>();
+        button.targetGraphic = toggle.GetComponent<Image>();
+        button.onClick.AddListener(ToggleResources);
+        Image bag = ImageAt(toggle.transform, "Bag icon", new Vector2(11, -9), new Vector2(26, 24));
+        bag.sprite = MakeIcon(4);
+        bag.color = new Color(0.83f, 0.73f, 0.49f);
+        bag.raycastTarget = false;
+        toggleText = Label(toggle.transform, "", new Vector2(0, 0), new Vector2(48, 42), 20, ink);
+        toggleText.alignment = TextAnchor.MiddleCenter;
+    }
+
+    private void Start()
+    {
+        runner = FindFirstObjectByType<NetworkRunner>();
+        offline = ResourceManager.Instance;
+        if (offline != null) offline.OnResourcesChanged += RefreshResources;
+        UnitSelection.SelectionChanged += RefreshSelection;
+        NetworkPlayerEconomy.AvailabilityChanged += BindEconomy;
+        BindEconomy();
+        RefreshSelection();
+    }
+    private void BindEconomy()
+    {
+        if (economy != null) economy.ResourcesChanged -= RefreshResources;
+        economy = NetworkPlayerEconomy.Local;
+        if (economy != null) economy.ResourcesChanged += RefreshResources;
+        RefreshResources();
+    }
+    private void RefreshResources()
+    {
+        bool connected = runner != null && runner.IsRunning;
+        int[] values;
+        if (economy != null && economy.Object != null && economy.Object.IsValid)
+            values = new[] { economy.Wood, economy.Stone, economy.Gold, economy.Food };
+        else if (!connected && offline != null)
+            values = new[] { offline.wood, offline.stone, offline.gold, offline.food };
+        else { foreach (Text label in amounts) label.text = "—"; return; }
+        for (int i = 0; i < 4; i++) amounts[i].text = values[i].ToString("N0");
+    }
+    private void RefreshSelection()
+    {
+        List<UnitSelection> units = UnitSelection.SelectedUnits.Where(unit => unit != null && unit.CanLocalPlayerControl).ToList();
+        selectedPanel.SetActive(units.Count > 0);
+        if (units.Count == 0) return;
+        selectedTitle.text = units.Count == 1 ? "SELECTED UNIT" : $"{units.Count} UNITS SELECTED";
+        selectedNames.text = units.Count == 1 ? units[0].DisplayName :
+            string.Join(" · ", units.GroupBy(unit => unit.DisplayName).OrderBy(group => group.Key).Select(group => $"{group.Count()} {group.Key}"));
+    }
+    private void ToggleResources() => resourcePanel.SetActive(!resourcePanel.activeSelf);
+    private GameObject Panel(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Vector2 pivot)
+    {
+        GameObject panel = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
+        panel.transform.SetParent(parent, false);
+        RectTransform rect = panel.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = pivot; rect.anchoredPosition = position; rect.sizeDelta = size;
+        Image image = panel.GetComponent<Image>();
+        image.sprite = rounded; image.type = Image.Type.Sliced;
+        image.color = new Color(0.035f, 0.065f, 0.10f, 0.94f);
+        Outline outline = panel.GetComponent<Outline>();
+        outline.effectColor = new Color(0.31f, 0.44f, 0.55f, 0.6f);
+        outline.effectDistance = new Vector2(1, -1);
+        return panel;
+    }
+    private Text Label(Transform parent, string text, Vector2 position, Vector2 size, int fontSize, Color color)
+    {
+        GameObject obj = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        obj.transform.SetParent(parent, false);
+        RectTransform rect = obj.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = position; rect.sizeDelta = size;
+        Text label = obj.GetComponent<Text>();
+        label.font = font; label.text = text; label.fontSize = fontSize; label.color = color;
+        label.alignment = TextAnchor.MiddleLeft; label.raycastTarget = false;
+        return label;
+    }
+    private Image ImageAt(Transform parent, string name, Vector2 position, Vector2 size)
+    {
+        GameObject obj = new GameObject(name, typeof(RectTransform), typeof(Image));
+        obj.transform.SetParent(parent, false);
+        RectTransform rect = obj.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = position; rect.sizeDelta = size;
+        return obj.GetComponent<Image>();
+    }
+    private Sprite MakeRounded()
+    {
+        roundedTexture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+        roundedTexture.filterMode = FilterMode.Bilinear;
+        for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++)
+        {
+            float dx = Mathf.Max(0, Mathf.Abs(x - 15.5f) - 7.5f);
+            float dy = Mathf.Max(0, Mathf.Abs(y - 15.5f) - 7.5f);
+            roundedTexture.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(8f - Mathf.Sqrt(dx * dx + dy * dy))));
+        }
+        roundedTexture.Apply();
+        return Sprite.Create(roundedTexture, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(10, 10, 10, 10));
+    }
+    private Sprite MakeIcon(int kind)
+    {
+        Texture2D texture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+        for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++)
+        {
+            float dx = x - 15.5f; float dy = y - 15.5f;
+            bool fill = kind == 0 ? ((Mathf.Abs(dx) < 3 && y < 14) || (y >= 10 && y < 29 && Mathf.Abs(dx) < (30 - y) * 0.63f)) :
+                kind == 1 ? (y > 5 && y < 25 && Mathf.Abs(dx) < 13 - Mathf.Abs(dy) * 0.45f) :
+                kind == 2 ? (dx * dx + dy * dy < 155 && dx * dx + dy * dy > 65) :
+                kind == 3 ? (Mathf.Abs(dx) < 2 && y > 3 && y < 29 || (Mathf.Abs(dx) < 9 && y > 10 && y < 26 && ((x + y) % 8 < 4))) :
+                (Mathf.Abs(dx) < 11 && y > 3 && y < 22 || (dx * dx + (y - 22) * (y - 22) < 49 && y >= 22 && (Mathf.Abs(dx) > 3 || y > 25)));
+            texture.SetPixel(x, y, fill ? Color.white : Color.clear);
+        }
+        texture.Apply();
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f));
+        iconTextures.Add(texture); iconSprites.Add(sprite);
+        return sprite;
+    }
+    private void OnDestroy()
+    {
+        UnitSelection.SelectionChanged -= RefreshSelection;
+        NetworkPlayerEconomy.AvailabilityChanged -= BindEconomy;
+        if (economy != null) economy.ResourcesChanged -= RefreshResources;
+        if (offline != null) offline.OnResourcesChanged -= RefreshResources;
+        if (canvasObject != null) Destroy(canvasObject);
+        foreach (Sprite sprite in iconSprites) Destroy(sprite);
+        foreach (Texture2D texture in iconTextures) Destroy(texture);
+        if (rounded != null) Destroy(rounded);
+        if (roundedTexture != null) Destroy(roundedTexture);
+    }
+}

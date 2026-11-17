@@ -86,6 +86,48 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         agent.enabled = false;
     }
 
+    public void RequestGather(ResourceNode target)
+    {
+        NetworkObject resource = target != null ? target.GetComponent<NetworkObject>() : null;
+        if (Object == null || !Object.IsValid || !Object.HasInputAuthority || resource == null ||
+            !resource.IsValid || resource.Runner != Runner) return;
+        RPC_RequestGather(resource.Id);
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    private void RPC_RequestGather(NetworkId resourceId)
+    {
+        ResourceGathering gathering = GetComponent<ResourceGathering>();
+        if (!Object.HasStateAuthority || gathering == null ||
+            !Runner.TryFindObject(resourceId, out NetworkObject resource)) return;
+        ResourceNode node = resource.GetComponent<ResourceNode>();
+        if (node == null || !node.CanGather)
+        { Debug.LogWarning("Gather request rejected: invalid or exhausted resource.", this); return; }
+        new GatherCommand(gathering, node).Execute();
+    }
+
+    public void RequestAttack(UnitHealth target)
+    {
+        NetworkObject enemy = target != null ? target.GetComponent<NetworkObject>() : null;
+        if (Object == null || !Object.IsValid || !Object.HasInputAuthority || enemy == null ||
+            !enemy.IsValid || enemy.Runner != Runner) return;
+        RPC_RequestAttack(enemy.Id);
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    private void RPC_RequestAttack(NetworkId targetId)
+    {
+        if (!Object.HasStateAuthority || !Runner.TryFindObject(targetId, out NetworkObject enemy)) return;
+        UnitHealth health = enemy.GetComponent<UnitHealth>();
+        UnitTeam team = GetComponent<UnitTeam>();
+        UnitCombat combat = GetComponent<UnitCombat>();
+        if (health == null || health.CurrentHealth <= 0 || team == null || combat == null ||
+            !team.IsEnemy(enemy.GetComponent<UnitTeam>())) return;
+        GetComponent<ResourceGathering>()?.CancelGathering();
+        GetComponent<BuildingConstruction>()?.CancelConstruction();
+        new AttackCommand(movement, combat, health).Execute();
+    }
+
     public void RequestMove(Vector3 destination)
     {
         if (Object == null ||
@@ -114,7 +156,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
 
     private void ApplyMove(Vector3 destination)
     {
-        if (!Object.HasStateAuthority || movement == null)
+        if (!Object.HasStateAuthority || movement == null || !NetworkSpawnPosition.IsFinite(destination))
             return;
 
         // Host hedefin geçerli bir NavMesh noktası olduğunu doğrular.
@@ -128,6 +170,9 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
             return;
         }
 
-        movement.MoveTo(hit.position);
+        GetComponent<AttackTarget>()?.CancelAttack();
+        GetComponent<RangedCombat>()?.CancelAttack();
+        GetComponent<BuildingConstruction>()?.CancelConstruction();
+        new MoveCommand(movement, hit.position).Execute();
     }
 }

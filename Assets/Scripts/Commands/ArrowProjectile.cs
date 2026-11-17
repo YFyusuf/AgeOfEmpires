@@ -7,10 +7,12 @@ public class ArrowProjectile : MonoBehaviour
 
     private UnitHealth target;
     private int damage;
+    private bool visualOnly;
 
-    public void Initialize(UnitHealth newTarget, int newDamage)
+    public void Initialize(UnitHealth newTarget, int newDamage, bool onlyVisual = false)
     {
         target = newTarget;
+        visualOnly = onlyVisual;
         damage = newDamage;
 
         Destroy(gameObject, 5f);
@@ -30,7 +32,7 @@ public class ArrowProjectile : MonoBehaviour
 
         if (direction.sqrMagnitude < 0.09f)
         {
-            target.TakeDamage(damage);
+            if (!visualOnly) target.TakeDamage(damage);
             Destroy(gameObject);
             return;
         }

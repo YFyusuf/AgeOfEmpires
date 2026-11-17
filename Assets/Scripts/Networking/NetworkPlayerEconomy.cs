@@ -15,19 +15,33 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
     [SerializeField, Min(7)]
     private int initialPopulationCapacity = 10;
 
+    private static readonly System.Collections.Generic.HashSet<NetworkPlayerEconomy> instances = new();
+    public static event System.Action AvailabilityChanged;
+    public event System.Action ResourcesChanged;
+    public static NetworkPlayerEconomy Local
+    {
+        get
+        {
+            foreach (NetworkPlayerEconomy economy in instances)
+                if (economy != null && economy.Object != null && economy.Object.IsValid && economy.Object.HasInputAuthority)
+                    return economy;
+            return null;
+        }
+    }
+    private void NotifyResourcesChanged() => ResourcesChanged?.Invoke();
     private ResourceWallet wallet;
     private bool startingPopulationInitialized;
-    [Networked] public int Wood { get; set; }
-    [Networked] public int Stone { get; set; }
-    [Networked] public int Gold { get; set; }
-    [Networked] public int Food { get; set; }
+    [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Wood { get; set; }
+    [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Stone { get; set; }
+    [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Gold { get; set; }
+    [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Food { get; set; }
 
     [Networked] public int Population { get; set; }
     [Networked] public int PopulationCapacity { get; set; }
 
     public static NetworkPlayerEconomy Find(NetworkRunner runner, PlayerRef owner)
     {
-        foreach (NetworkPlayerEconomy economy in FindObjectsByType<NetworkPlayerEconomy>(FindObjectsSortMode.None))
+        foreach (NetworkPlayerEconomy economy in instances)
             if (economy.Object != null && economy.Object.IsValid && economy.Runner == runner && economy.Owner == owner)
                 return economy;
         return null;
@@ -37,6 +51,8 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
 
     public override void Spawned()
     {
+        instances.Add(this);
+        AvailabilityChanged?.Invoke();
         if (!Object.HasStateAuthority)
             return;
 
@@ -56,6 +72,17 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
             7,
             initialPopulationCapacity
         );
+    }
+
+    public override void Despawned(NetworkRunner runner, bool hasState)
+    {
+        instances.Remove(this);
+        AvailabilityChanged?.Invoke();
+    }
+
+    private void OnDestroy()
+    {
+        if (instances.Remove(this)) AvailabilityChanged?.Invoke();
     }
 
     public bool CanAfford(ResourceCost cost)
@@ -162,5 +189,6 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
         Stone = wallet.Stone;
         Gold = wallet.Gold;
         Food = wallet.Food;
+        NotifyResourcesChanged();
     }
 }

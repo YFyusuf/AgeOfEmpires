@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 
 [RequireComponent(typeof(UnitMovement))]
 [RequireComponent(typeof(UnitCombat))]
@@ -11,14 +12,21 @@ public class AttackTarget : MonoBehaviour
 
     private UnitMovement movement;
     private UnitCombat combat;
+    private RangedCombat ranged;
+    private NetworkObject networkObject;
+    private bool HasAuthority => networkObject == null || (networkObject.IsValid && networkObject.HasStateAuthority);
+    private float EffectiveRange => ranged != null ? ranged.Range : (combat != null ? combat.Range : attackRange);
     private UnitTeam myTeam;
 
     private UnitHealth target;
+    private bool pursuing;
     public bool HasTarget => target != null;
     private float nextUpdateTime;
 
     private void Awake()
     {
+        networkObject = GetComponent<NetworkObject>();
+        ranged = GetComponent<RangedCombat>();
         movement = GetComponent<UnitMovement>();
         combat = GetComponent<UnitCombat>();
         myTeam = GetComponent<UnitTeam>();
@@ -26,7 +34,7 @@ public class AttackTarget : MonoBehaviour
 
     public void SetTarget(UnitHealth newTarget)
     {
-        if (newTarget == null)
+        if (!HasAuthority || newTarget == null || newTarget.CurrentHealth <= 0)
             return;
 
         UnitTeam targetTeam = newTarget.GetComponent<UnitTeam>();
@@ -34,7 +42,10 @@ public class AttackTarget : MonoBehaviour
         if (!myTeam.IsEnemy(targetTeam))
             return;
 
+        GetComponent<ResourceGathering>()?.CancelGathering();
+        if (target != newTarget) ranged?.CancelAttack();
         target = newTarget;
+        pursuing = true;
         nextUpdateTime = 0f;
 
         Debug.Log($"{gameObject.name} hedef aldı: {target.name}");
@@ -42,13 +53,17 @@ public class AttackTarget : MonoBehaviour
 
     public void CancelAttack()
     {
+        if (pursuing && HasAuthority) movement.Stop();
+        pursuing = false;
         target = null;
+        ranged?.CancelAttack();
     }
 
     private void Update()
     {
-        if (target == null)
-            return;
+        if (!HasAuthority) return;
+        if (target == null || target.CurrentHealth <= 0 || !myTeam.IsEnemy(target.GetComponent<UnitTeam>()))
+        { if (target != null) movement.Stop(); CancelAttack(); return; }
 
         if (Time.time < nextUpdateTime)
             return;
@@ -60,17 +75,18 @@ public class AttackTarget : MonoBehaviour
             target.transform.position
         );
 
-        if (distance > attackRange)
+        if (distance > EffectiveRange)
         {
             movement.MoveTo(
                 target.transform.position,
-                attackRange * 0.8f
+                EffectiveRange * 0.8f
             );
         }
         else
         {
             movement.Stop();
-            combat.Attack(target);
+            if (ranged != null) ranged.Attack(target);
+            else combat.Attack(target);
         }
     }
 }

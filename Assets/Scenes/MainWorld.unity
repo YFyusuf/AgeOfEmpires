@@ -18728,6 +18728,7 @@ GameObject:
   - component: {fileID: 1357296518}
   - component: {fileID: 1357296517}
   - component: {fileID: 1357296519}
+  - component: {fileID: 1990000001}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -31635,3 +31636,15 @@ SceneRoots:
   - {fileID: 628009905}
   - {fileID: 1424406724}
   - {fileID: 2063350436}
+--- !u!114 &1990000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1357296516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2203, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::RTSPlayerHUD

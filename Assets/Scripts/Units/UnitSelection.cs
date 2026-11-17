@@ -8,6 +8,9 @@ public class UnitSelection : MonoBehaviour
     public static List<UnitSelection> SelectedUnits =
         new List<UnitSelection>();
 
+    public static event System.Action SelectionChanged;
+    [SerializeField] private UnitData unitData;
+    public string DisplayName => unitData != null ? unitData.DisplayName : "Unit";
     public GameObject ringPrefab;
 
     private GameObject ringInstance;
@@ -74,16 +77,17 @@ public class UnitSelection : MonoBehaviour
         if (ringInstance != null)
             ringInstance.SetActive(true);
 
-        Debug.Log("Selected: " + gameObject.name);
+        SelectionChanged?.Invoke();
     }
 
     public void Deselect()
     {
         IsSelected = false;
-        SelectedUnits.Remove(this);
+        bool removed = SelectedUnits.Remove(this);
 
         if (ringInstance != null)
             ringInstance.SetActive(false);
+        if (removed) SelectionChanged?.Invoke();
     }
 
     public static void ClearSelection()
@@ -97,9 +101,14 @@ public class UnitSelection : MonoBehaviour
         SelectedUnits.Clear();
     }
 
+    private void OnDisable()
+    {
+        if (IsSelected) Deselect();
+    }
+
     private void OnDestroy()
     {
-        SelectedUnits.Remove(this);
+        if (SelectedUnits.Remove(this)) SelectionChanged?.Invoke();
 
         if (ResourceManager.Instance != null)
             ResourceManager.Instance.UnregisterUnit(this);

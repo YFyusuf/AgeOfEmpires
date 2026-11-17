@@ -1,3 +1,4 @@
+using Fusion;
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -125,8 +126,8 @@ public class RTSSelectionBox : MonoBehaviour
 
             UnitTeam team = unit.GetComponent<UnitTeam>();
 
-            if (team != null &&
-                team.TeamId != playerTeamId)
+            if (!unit.CanLocalPlayerControl || (unit.GetComponent<NetworkObject>() == null &&
+                team != null && team.TeamId != playerTeamId))
                 continue;
 
             Vector3 screenPosition =

@@ -38,23 +38,9 @@ public sealed class NetworkCameraStartFocus : MonoBehaviour
         if (cameraController == null)
             return;
 
-        // Host keeps its original camera position.
-        if (runner.IsServer)
-        {
-            cameraPositioned = true;
-            return;
-        }
-
-        // Client camera moves from Player 1 base to Player 2 base.
-        Vector3 offset =
-            player2BaseSpawn.position - player1BaseSpawn.position;
-
-        offset.y = 0f;
-
-        cameraController.transform.position += offset;
-
+        Vector3 ownBase = runner.IsServer ? player1BaseSpawn.position : player2BaseSpawn.position;
+        Vector3 enemyBase = runner.IsServer ? player2BaseSpawn.position : player1BaseSpawn.position;
+        cameraController.FocusBase(ownBase, enemyBase);
         cameraPositioned = true;
-
-        Debug.Log("Client camera positioned at Player 2 base.");
     }
 }

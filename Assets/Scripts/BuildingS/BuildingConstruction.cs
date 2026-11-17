@@ -19,6 +19,13 @@ public class BuildingConstruction : MonoBehaviour
         movement = GetComponent<UnitMovement>();
     }
 
+    public void CancelConstruction()
+    {
+        targetBuilding = null;
+        buildTimer = 0f;
+        animationStarted = false;
+    }
+
     public void Build(Building building)
     {
         NetworkObject unit = GetComponent<NetworkObject>();
@@ -37,6 +44,8 @@ public class BuildingConstruction : MonoBehaviour
             }
         }
 
+        GetComponent<ResourceGathering>()?.CancelGathering();
+        GetComponent<AttackTarget>()?.CancelAttack();
         targetBuilding = building;
         buildTimer = 0f;
         animationStarted = false;

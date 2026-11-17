@@ -741,6 +741,8 @@ GameObject:
   - component: {fileID: 4128715011241218988}
   - component: {fileID: 1157631427302573109}
   - component: {fileID: 974446246689032669}
+  - component: {fileID: 915000000000000001}
+  - component: {fileID: 915000000000000003}
   m_Layer: 3
   m_Name: NetworkArcherUnit
   m_TagString: Unit
@@ -780,6 +782,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelection
   ringPrefab: {fileID: 7878027422502282977, guid: ec836fcb3cf97434893a90222babc648, type: 3}
+  unitData: {fileID: 11400000, guid: d01c9f7adf64acb459e82a5406653586, type: 2}
 --- !u!195 &5617421747116052438
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -984,6 +987,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 974446246689032669}
   - {fileID: 1157631427302573109}
+  - {fileID: 915000000000000001}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &1157631427302573109
 MonoBehaviour:
@@ -2277,3 +2281,29 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 23f91337fc9264f44bdbd51984b8c072, type: 3}
   m_PrefabInstance: {fileID: 8942428914414004146}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &915000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4878115305523853034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2201, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
+--- !u!114 &915000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4878115305523853034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 099f68d4daa7be14c95c5b463c0869b0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AttackTarget
+  attackRange: 2.5
+  updateInterval: 0.2

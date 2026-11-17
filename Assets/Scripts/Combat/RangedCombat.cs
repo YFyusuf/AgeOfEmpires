@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 using System.Collections;
 
 [RequireComponent(typeof(UnitTeam))]
@@ -12,6 +13,9 @@ public class RangedCombat : MonoBehaviour
     [SerializeField] private float arrowSpawnHeight = 1.5f;
     [SerializeField] private float aimDuration = 0.4f;
 
+    public float Range => attackRange;
+    public bool IsAiming { get; private set; }
+    private NetworkObject networkObject;
     private UnitTeam myTeam;
     private ArcherAim archerAim;
     private float nextAttackTime;
@@ -19,13 +23,15 @@ public class RangedCombat : MonoBehaviour
 
     private void Awake()
     {
+        networkObject = GetComponent<NetworkObject>();
         myTeam = GetComponent<UnitTeam>();
         archerAim = GetComponent<ArcherAim>();
     }
 
     public void Attack(UnitHealth target)
     {
-        if (target == null || arrowPrefab == null || isAttacking)
+        if (networkObject != null && (!networkObject.IsValid || !networkObject.HasStateAuthority)) return;
+        if (target == null || target.CurrentHealth <= 0 || arrowPrefab == null || isAttacking)
             return;
 
         UnitTeam targetTeam = target.GetComponent<UnitTeam>();
@@ -44,9 +50,27 @@ public class RangedCombat : MonoBehaviour
         StartCoroutine(ShootArrow(target));
     }
 
+    public void CancelAttack()
+    {
+        StopAllCoroutines();
+        IsAiming = false;
+        isAttacking = false;
+        archerAim?.SetAiming(false);
+    }
+    private void OnDisable() => CancelAttack();
+    public void SpawnVisualArrow(UnitHealth target, Vector3 position)
+    {
+        if (target == null || arrowPrefab == null) return;
+        GameObject arrow = Instantiate(arrowPrefab, position, Quaternion.identity);
+        ArrowProjectile projectile = arrow.GetComponent<ArrowProjectile>();
+        if (projectile != null) projectile.Initialize(target, 0, true);
+        else Destroy(arrow);
+    }
+
     private IEnumerator ShootArrow(UnitHealth target)
     {
         isAttacking = true;
+        IsAiming = true;
 
         // Düşmana dön
         Vector3 direction =
@@ -64,7 +88,7 @@ public class RangedCombat : MonoBehaviour
         // Kolun kalkmasını bekle
         yield return new WaitForSeconds(aimDuration);
 
-        if (target != null)
+        if (target != null && target.CurrentHealth > 0)
         {
             UnitTeam targetTeam = target.GetComponent<UnitTeam>();
 
@@ -90,6 +114,7 @@ public class RangedCombat : MonoBehaviour
                 if (projectile != null)
                 {
                     projectile.Initialize(target, attackDamage);
+                    GetComponent<NetworkUnitState>()?.PlayArrow(target, spawnPosition);
                     Debug.Log($"{gameObject.name} ok fırlattı!");
                 }
                 else
@@ -102,6 +127,7 @@ public class RangedCombat : MonoBehaviour
             }
         }
 
+        IsAiming = false;
         // Yayı indir
         if (archerAim != null)
             archerAim.SetAiming(false);

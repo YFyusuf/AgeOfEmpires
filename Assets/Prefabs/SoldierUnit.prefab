@@ -143,6 +143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelection
   ringPrefab: {fileID: 7878027422502282977, guid: ec836fcb3cf97434893a90222babc648, type: 3}
+  unitData: {fileID: 11400000, guid: f18b9da58b7298145a11b7a343d457c9, type: 2}
 --- !u!195 &7786623890156067179
 NavMeshAgent:
   m_ObjectHideFlags: 0

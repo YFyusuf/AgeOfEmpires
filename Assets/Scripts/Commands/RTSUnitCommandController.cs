@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
@@ -39,6 +40,8 @@ public class RTSUnitCommandController : MonoBehaviour
         if (commandController != null &&
             commandController.IsBuildModeActive)
             return;
+
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
 
         if (!Mouse.current.rightButton.wasPressedThisFrame)
             return;

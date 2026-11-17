@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 
 [RequireComponent(typeof(UnitTeam))]
 public class AutoAttack : MonoBehaviour
@@ -13,10 +14,12 @@ public class AutoAttack : MonoBehaviour
     private UnitMovement movement;
     private UnitTeam myTeam;
 
+    private NetworkObject networkObject;
     private float nextScanTime;
 
     private void Awake()
     {
+        networkObject = GetComponent<NetworkObject>();
         meleeCombat = GetComponent<UnitCombat>();
         rangedCombat = GetComponent<RangedCombat>();
         attackTarget = GetComponent<AttackTarget>();
@@ -26,21 +29,12 @@ public class AutoAttack : MonoBehaviour
 
     private void Update()
     {
+        if (networkObject != null && (!networkObject.IsValid || !networkObject.HasStateAuthority)) return;
+        if (GetComponent<UnitHealth>()?.CurrentHealth <= 0) return;
         if (Time.time < nextScanTime)
             return;
 
         nextScanTime = Time.time + scanInterval;
-
-        // Archer: mevcut menzilli saldiri davranisini koru.
-        if (rangedCombat != null)
-        {
-            UnitHealth rangedTarget = FindNearestEnemy();
-
-            if (rangedTarget != null)
-                rangedCombat.Attack(rangedTarget);
-
-            return;
-        }
 
         if (meleeCombat == null ||
             attackTarget == null ||
@@ -76,7 +70,7 @@ public class AutoAttack : MonoBehaviour
 
         foreach (UnitHealth unit in units)
         {
-            if (unit == null || unit.gameObject == gameObject)
+            if (unit == null || unit.CurrentHealth <= 0 || unit.gameObject == gameObject)
                 continue;
 
             UnitTeam otherTeam = unit.GetComponent<UnitTeam>();

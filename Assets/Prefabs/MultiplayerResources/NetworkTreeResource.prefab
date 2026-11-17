@@ -193,6 +193,7 @@ GameObject:
   - component: {fileID: 7859921004444673151}
   - component: {fileID: 7727381443584630864}
   - component: {fileID: 5770460653472595600}
+  - component: {fileID: 915000000000000004}
   m_Layer: 0
   m_Name: NetworkTreeResource
   m_TagString: Untagged
@@ -270,6 +271,7 @@ MonoBehaviour:
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 5770460653472595600}
+  - {fileID: 915000000000000004}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &5770460653472595600
 MonoBehaviour:
@@ -465,3 +467,15 @@ LODGroup:
     - renderer: {fileID: 8370496373291303662}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!114 &915000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5314883341872593730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2202, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkResourceState

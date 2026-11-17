@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 
@@ -86,8 +87,8 @@ public class RTSSelectionController : MonoBehaviour
             UnitTeam team = unit.GetComponent<UnitTeam>();
 
             bool canSelect =
-                team == null ||
-                team.TeamId == playerTeamId;
+                unit.GetComponent<NetworkObject>() != null ? unit.CanLocalPlayerControl :
+                team == null || team.TeamId == playerTeamId;
 
             if (canSelect)
             {

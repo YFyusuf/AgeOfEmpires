@@ -1606,6 +1606,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitSelection
   ringPrefab: {fileID: 7878027422502282977, guid: ec836fcb3cf97434893a90222babc648, type: 3}
+  unitData: {fileID: 11400000, guid: ba1becc174fd6bb4b811f6cc626dae31, type: 2}
 --- !u!114 &5503386294406358750
 MonoBehaviour:
   m_ObjectHideFlags: 0

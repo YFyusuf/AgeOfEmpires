@@ -1,0 +1,28 @@
+PASS No Photon session is started by offline checks
+PASS MainWorld contains the HUD component
+PASS Base has baked NavMesh coverage for gathering checks
+PASS Offline Worker agent binds to baked NavMesh
+PASS Selection HUD uses Worker UnitData display name
+PASS Mixed selection groups exactly 1 Worker and 2 Soldier
+PASS Selection panel hides after deselection
+PASS Offline friendly teams do not attack each other
+PASS Offline hostility is symmetric
+PASS Health notifies the health bar and rejects negative damage
+PASS Melee applies one hit and respects cooldown
+PASS Archer aims, spawns the existing projectile and damages on impact
+PASS Host camera faces opponent with own base centered
+PASS Client camera faces the opposite direction
+PASS Scaled resource with offset pivot has a complete NavMesh approach path
+PASS Approach point stays outside collider and within real gathering distance
+PASS Negative harvest requests cannot create resources
+PASS A new move command cancels gathering
+PASS Worker traverses to collider edge and credits one offline harvest
+PASS Exhausted resource is removed and gathering stops
+PASS Resource HUD updates through the resource-change event
+PASS Sequential harvests share the final remainder without negative amount or duplicate yield
+PASS Network Archer has the shared attack pursuit component
+PASS Network Worker prefab has state, ownership team and UnitData label
+PASS Network Builder prefab has state, ownership team and UnitData label
+PASS Network Soldier prefab has state, ownership team and UnitData label
+PASS Network Archer prefab has state, ownership team and UnitData label
+NOT RUN: two-player Host/Client RPC, health replication, resource depletion replication and combat visuals.

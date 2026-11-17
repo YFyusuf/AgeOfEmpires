@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Fusion;
 
 public class UnitTeam : MonoBehaviour
 {
@@ -12,6 +13,12 @@ public class UnitTeam : MonoBehaviour
         if (other == null)
             return false;
 
+        NetworkObject mine = GetComponent<NetworkObject>();
+        NetworkObject theirs = other.GetComponent<NetworkObject>();
+        if (mine != null && theirs != null)
+            return mine.IsValid && theirs.IsValid && mine.Runner == theirs.Runner &&
+                   mine.InputAuthority != PlayerRef.None && theirs.InputAuthority != PlayerRef.None &&
+                   mine.InputAuthority != theirs.InputAuthority;
         return teamId != other.teamId;
     }
 }
