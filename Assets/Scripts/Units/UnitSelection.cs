@@ -8,6 +8,9 @@ public class UnitSelection : MonoBehaviour
     public static List<UnitSelection> SelectedUnits =
         new List<UnitSelection>();
 
+    private static readonly HashSet<UnitSelection> activeUnits = new();
+    public static IEnumerable<UnitSelection> ActiveUnits => activeUnits;
+    public NetworkObject NetworkObject => networkObject;
     public static event System.Action SelectionChanged;
     [SerializeField] private UnitData unitData;
     public UnitData Data => unitData;
@@ -40,6 +43,7 @@ public class UnitSelection : MonoBehaviour
 
     private void OnEnable()
     {
+        activeUnits.Add(this);
         if (ResourceManager.Instance != null)
             ResourceManager.Instance.RegisterUnit(this);
     }
@@ -104,11 +108,13 @@ public class UnitSelection : MonoBehaviour
 
     private void OnDisable()
     {
+        activeUnits.Remove(this);
         if (IsSelected) Deselect();
     }
 
     private void OnDestroy()
     {
+        activeUnits.Remove(this);
         if (SelectedUnits.Remove(this)) SelectionChanged?.Invoke();
 
         if (ResourceManager.Instance != null)

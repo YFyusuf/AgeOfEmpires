@@ -34,6 +34,7 @@ public class RTSUnitCommandController : MonoBehaviour
 
     private void Update()
     {
+        if (RTSDemoPanel.IsEditingText) return;
         if (Mouse.current == null || mainCamera == null)
             return;
 

@@ -31,6 +31,7 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
     private void NotifyResourcesChanged() => ResourcesChanged?.Invoke();
     private ResourceWallet wallet;
     private bool startingPopulationInitialized;
+    public bool IsPopulationInitialized => startingPopulationInitialized;
     [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Wood { get; set; }
     [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Stone { get; set; }
     [Networked, OnChangedRender(nameof(NotifyResourcesChanged))] public int Gold { get; set; }
@@ -173,6 +174,22 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
             return;
 
         PopulationCapacity += amount;
+    }
+
+    // Explicit test-only entry points: wallet and network state always change together.
+    public bool TryDemoResources(ResourceCost values, bool add)
+    {
+        if (!HasServerAuthority() || !DemoMode.CanMutate(Runner)) return false;
+        if (!(add ? wallet.TryAdd(values) : wallet.TrySet(values))) return false;
+        SynchronizeResources();
+        return true;
+    }
+
+    public bool TryDemoCapacity(int capacity)
+    {
+        if (!HasServerAuthority() || !DemoMode.CanMutate(Runner) || !startingPopulationInitialized || capacity < Population || capacity < 0 || capacity > 10000) return false;
+        PopulationCapacity = capacity;
+        return true;
     }
 
     private bool HasServerAuthority()

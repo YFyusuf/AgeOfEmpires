@@ -1,0 +1,50 @@
+PASS Numeric entry rejects text, negatives and overflow without throwing
+PASS Bulk resource addition is atomic when any field would overflow
+PASS Set updates the same ResourceWallet used by normal spending
+PASS Fusion Single starts without creating a Photon room
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Fixture unit receives a distinct valid NavMesh position
+PASS Initial army census is exactly 3 Worker, 2 Builder, 1 Soldier, 1 Archer
+PASS Visible or hidden foreign-owned units are excluded from the local census
+PASS Army footer reads the real network population 7 / 10
+PASS Resource and army panels do not overlap
+PASS Closing resources does not close the army panel
+PASS Army toggle closes its own panel
+PASS Both panels can remain open independently
+PASS Own units remain counted when their fog visuals are hidden
+PASS A population reservation changes only the footer, not living type counts
+PASS Normal mode rejects demo resource commands
+PASS Normal mode also rejects the economy's demo capacity entry point
+PASS Enabled Host can Set all four actual resources to 5000
+PASS Network balances and resource HUD show the same updated wallet values
+PASS Replayed request id cannot apply resources twice
+PASS Add mode adds to the current balance instead of replacing it
+PASS Rapid repeated clicks are rate limited
+PASS Overflow is rejected without partially changing other resources
+PASS Disconnected/unknown target players cannot be modified
+PASS Capacity cannot drop below living/reserved population
+PASS Capacity 50 applies only to the chosen economy
+PASS Oversized batches are rejected before any population is reserved
+PASS Demo batch starts asynchronously without ghost unit counts
+PASS Ten additional real Soldiers produce 11 Soldiers and population 17 / 50
+PASS Demo spawns are free and do not alter the other owner's resources or population
+PASS Every demo Soldier has valid navigation and the existing network movement component
+PASS New Soldiers do not occupy the same spawn position
+PASS Replaying a completed spawn request cannot create a second batch
+PASS The existing patrol threshold uses the total 11 living Soldiers
+PASS Soldier death reduces both the living census and normal network population
+PASS Normal production fixture has a free walkable position
+PASS Normal Barracks still accepts production using the edited wallet
+PASS Queued normal production reserves population without prematurely increasing Soldier count
+PASS Completed normal production updates the real roster once
+PASS House completion still adds +5 capacity and refreshes the army footer
+PASS Normal Stronghold upgrade remains usable after demo mode is switched off
+PASS Stronghold spends the updated actual wallet, not a HUD-only balance
+PASS Switching demo mode off closes both spawn and direct economy test entry points
+PASS Demo, resource and army panels can be open without overlapping
+NOT RUN: real two-machine Host/Client replication, Client command rejection and Player 2 mutation through a connected Host selector.

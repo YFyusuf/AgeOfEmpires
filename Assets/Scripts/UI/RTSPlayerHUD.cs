@@ -10,6 +10,11 @@ public sealed class RTSPlayerHUD : MonoBehaviour
     private GameObject canvasObject;
     private GameObject selectedPanel;
     private GameObject resourcePanel;
+    private GameObject armyPanel;
+    private readonly Text[] armyAmounts = new Text[4];
+    private Text population;
+    private FusionSessionLauncher sessionLauncher;
+    private float nextArmyRefresh;
     private Text selectedTitle;
     private Text selectedNames;
     private Text toggleText;
@@ -47,7 +52,7 @@ public sealed class RTSPlayerHUD : MonoBehaviour
         selectedNames.resizeTextMaxSize = 23;
         selectedPanel.SetActive(false);
 
-        resourcePanel = Panel(root, "Resources", new Vector2(1f, 0.65f), new Vector2(-24, 0), new Vector2(254, 286), new Vector2(1f, 0.5f));
+        resourcePanel = Panel(root, "Resources", Vector2.one, new Vector2(-24, -80), new Vector2(254, 286), Vector2.one);
         Label(resourcePanel.transform, "KAYNAKLAR", new Vector2(20, -20), new Vector2(190, 24), 15, muted);
         string[] names = { "Odun", "Taş", "Altın", "Yiyecek" };
         Color[] colors = { new Color(0.56f, 0.78f, 0.52f), new Color(0.60f, 0.72f, 0.83f), new Color(0.95f, 0.75f, 0.30f), new Color(0.93f, 0.53f, 0.39f) };
@@ -62,7 +67,7 @@ public sealed class RTSPlayerHUD : MonoBehaviour
             amounts[i] = Label(resourcePanel.transform, "—", new Vector2(148, y), new Vector2(86, 24), 20, ink);
             amounts[i].alignment = TextAnchor.MiddleRight;
         }
-        GameObject toggle = Panel(root, "Toggle resources", new Vector2(1, 0.65f), new Vector2(-24, 168), new Vector2(48, 42), new Vector2(1, 0.5f));
+        GameObject toggle = Panel(root, "Toggle resources", Vector2.one, new Vector2(-24, -24), new Vector2(48, 42), Vector2.one);
         Button button = toggle.AddComponent<Button>();
         button.targetGraphic = toggle.GetComponent<Image>();
         button.onClick.AddListener(ToggleResources);
@@ -72,17 +77,68 @@ public sealed class RTSPlayerHUD : MonoBehaviour
         bag.raycastTarget = false;
         toggleText = Label(toggle.transform, "", new Vector2(0, 0), new Vector2(48, 42), 20, ink);
         toggleText.alignment = TextAnchor.MiddleCenter;
+        BuildArmyPanel(root);
     }
 
     private void Start()
     {
-        runner = FindFirstObjectByType<NetworkRunner>();
+        sessionLauncher = FindFirstObjectByType<FusionSessionLauncher>();
+        runner = sessionLauncher != null ? sessionLauncher.GetComponent<NetworkRunner>() : FindFirstObjectByType<NetworkRunner>();
+        if (sessionLauncher != null)
+        {
+            DemoSessionControls controls = sessionLauncher.GetComponent<DemoSessionControls>();
+            if (controls == null) controls = sessionLauncher.gameObject.AddComponent<DemoSessionControls>();
+            RTSDemoPanel view = gameObject.AddComponent<RTSDemoPanel>();
+            view.Initialize(this, canvasObject.GetComponent<RectTransform>(), controls);
+        }
         offline = ResourceManager.Instance;
         if (offline != null) offline.OnResourcesChanged += RefreshResources;
         UnitSelection.SelectionChanged += RefreshSelection;
         NetworkPlayerEconomy.AvailabilityChanged += BindEconomy;
         BindEconomy();
         RefreshSelection();
+        RefreshArmy();
+    }
+    private void BuildArmyPanel(RectTransform root)
+    {
+        armyPanel = Panel(root, "Army and population", Vector2.one, new Vector2(-24, -440), new Vector2(254, 286), Vector2.one);
+        Label(armyPanel.transform, "ORDU & NÜFUS", new Vector2(20, -20), new Vector2(214, 24), 15, muted);
+        string[] names = { "Worker", "Builder", "Soldier", "Archer" };
+        for (int i = 0; i < 4; i++)
+        {
+            float y = -61 - i * 42;
+            Image badge = ImageAt(armyPanel.transform, names[i] + " icon", new Vector2(20, y), new Vector2(24, 26));
+            badge.sprite = MakeIcon(6 + i); badge.color = new Color(0.83f, 0.73f, 0.49f); badge.raycastTarget = false;
+            Label(armyPanel.transform, names[i], new Vector2(57, y), new Vector2(110, 26), 18, ink);
+            armyAmounts[i] = Label(armyPanel.transform, "0", new Vector2(166, y), new Vector2(68, 26), 20, ink);
+            armyAmounts[i].alignment = TextAnchor.MiddleRight;
+        }
+        population = Label(armyPanel.transform, "Toplam Nüfus: —", new Vector2(20, -242), new Vector2(214, 28), 17, ink);
+        population.resizeTextForBestFit = true; population.resizeTextMinSize = 12; population.resizeTextMaxSize = 17;
+        GameObject toggle = Panel(root, "Toggle army", Vector2.one, new Vector2(-24, -384), new Vector2(48, 42), Vector2.one);
+        Button button = toggle.AddComponent<Button>(); button.targetGraphic = toggle.GetComponent<Image>();
+        button.onClick.AddListener(() => armyPanel.SetActive(!armyPanel.activeSelf));
+        Image icon = ImageAt(toggle.transform, "Group icon", new Vector2(11, -9), new Vector2(26, 24));
+        icon.sprite = MakeIcon(5); icon.color = new Color(0.66f, 0.79f, 0.94f); icon.raycastTarget = false;
+    }
+    private void Update()
+    {
+        if (Time.unscaledTime < nextArmyRefresh) return;
+        nextArmyRefresh = Time.unscaledTime + 0.2f;
+        RefreshArmy();
+    }
+    private void RefreshArmy()
+    {
+        if (runner == null && sessionLauncher != null) runner = sessionLauncher.GetComponent<NetworkRunner>();
+        bool online = runner != null && runner.IsRunning;
+        UnitRoster counts = UnitRoster.Capture(runner, online ? runner.LocalPlayer : PlayerRef.None);
+        for (int i = 0; i < 4; i++) armyAmounts[i].text = counts[(RTSUnitKind)i].ToString();
+        if (online)
+        {
+            NetworkPlayerEconomy local = NetworkPlayerEconomy.Local;
+            population.text = local == null ? "Toplam Nüfus: —" : $"Toplam Nüfus: {local.Population} / {local.PopulationCapacity}";
+        }
+        else population.text = offline == null ? "Toplam Nüfus: —" : $"Toplam Nüfus: {offline.population} / {offline.populationCapacity}";
     }
     private void BindEconomy()
     {
@@ -112,7 +168,7 @@ public sealed class RTSPlayerHUD : MonoBehaviour
             string.Join(" · ", units.GroupBy(unit => unit.DisplayName).OrderBy(group => group.Key).Select(group => $"{group.Count()} {group.Key}"));
     }
     private void ToggleResources() => resourcePanel.SetActive(!resourcePanel.activeSelf);
-    private GameObject Panel(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Vector2 pivot)
+    internal GameObject Panel(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Vector2 pivot)
     {
         GameObject panel = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
         panel.transform.SetParent(parent, false);
@@ -127,7 +183,7 @@ public sealed class RTSPlayerHUD : MonoBehaviour
         outline.effectDistance = new Vector2(1, -1);
         return panel;
     }
-    private Text Label(Transform parent, string text, Vector2 position, Vector2 size, int fontSize, Color color)
+    internal Text Label(Transform parent, string text, Vector2 position, Vector2 size, int fontSize, Color color)
     {
         GameObject obj = new GameObject("Label", typeof(RectTransform), typeof(Text));
         obj.transform.SetParent(parent, false);
@@ -172,6 +228,21 @@ public sealed class RTSPlayerHUD : MonoBehaviour
                 kind == 2 ? (dx * dx + dy * dy < 155 && dx * dx + dy * dy > 65) :
                 kind == 3 ? (Mathf.Abs(dx) < 2 && y > 3 && y < 29 || (Mathf.Abs(dx) < 9 && y > 10 && y < 26 && ((x + y) % 8 < 4))) :
                 (Mathf.Abs(dx) < 11 && y > 3 && y < 22 || (dx * dx + (y - 22) * (y - 22) < 49 && y >= 22 && (Mathf.Abs(dx) > 3 || y > 25)));
+            if (kind == 5)
+                fill = ((x - 16) * (x - 16) + (y - 23) * (y - 23) < 20) ||
+                       ((x - 6) * (x - 6) + (y - 20) * (y - 20) < 12) ||
+                       ((x - 26) * (x - 26) + (y - 20) * (y - 20) < 12) ||
+                       (Mathf.Abs(x - 16) < 6 && y > 3 && y < 17) ||
+                       (Mathf.Abs(x - 6) < 4 && y > 4 && y < 14) || (Mathf.Abs(x - 26) < 4 && y > 4 && y < 14);
+            // Pickaxe, hammer, sword and bow silhouettes share the resource icon palette.
+            if (kind == 6) fill = (Mathf.Abs(x - 14) < 2 && y > 3 && y < 24) ||
+                (y > 20 && y < 25 && x > 4 && x < 28) || (x > 24 && y > 15 && y < 23);
+            if (kind == 7) fill = (x > 13 && x < 18 && y > 3 && y < 23) || (x > 5 && x < 26 && y > 20 && y < 28);
+            if (kind == 8) fill = (Mathf.Abs(dx) < 2 && y > 3 && y < 28) ||
+                (Mathf.Abs(dx) < 9 && y > 9 && y < 13) || (y >= 24 && y < 31 && Mathf.Abs(dx) < (32 - y) * 0.6f);
+            if (kind == 9) fill = (Mathf.Abs(x - (21 - dy * dy / 38f)) < 2 && y > 3 && y < 29) ||
+                (x == 12 && y > 3 && y < 29) || (y > 14 && y < 17 && x > 4 && x < 29) ||
+                (x > 23 && Mathf.Abs(dy) < (30 - x) * 0.7f);
             texture.SetPixel(x, y, fill ? Color.white : Color.clear);
         }
         texture.Apply();

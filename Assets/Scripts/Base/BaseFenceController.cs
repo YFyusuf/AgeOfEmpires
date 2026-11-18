@@ -45,6 +45,20 @@ public sealed class BaseFenceController : MonoBehaviour
     {
         if (seenRevision != FogEntity.StructureRevision && Time.time >= nextRefresh) Rebuild();
     }
+    // Read-only geometry access for safe placement in demo tooling.
+    public void CollectSegmentBounds(List<Bounds> output)
+    {
+        if (generated == null) return;
+        foreach (Transform segment in generated.transform)
+        {
+            Renderer[] renderers = segment.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) continue;
+            Bounds bounds = renderers[0].bounds;
+            foreach (Renderer renderer in renderers) bounds.Encapsulate(renderer.bounds);
+            output.Add(bounds);
+        }
+    }
+
     public void Rebuild()
     {
         seenRevision = FogEntity.StructureRevision; nextRefresh = Time.time + 0.5f;

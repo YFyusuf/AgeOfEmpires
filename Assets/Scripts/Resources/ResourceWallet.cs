@@ -26,6 +26,23 @@ public sealed class ResourceWallet
         food = initialResources.Food;
     }
 
+    public bool TrySet(ResourceCost values)
+    {
+        if (!values.IsValid) return false;
+        wood = values.Wood; stone = values.Stone; gold = values.Gold; food = values.Food;
+        OnResourcesChanged?.Invoke();
+        return true;
+    }
+
+    public bool TryAdd(ResourceCost values)
+    {
+        if (!values.IsValid || wood > int.MaxValue - values.Wood || stone > int.MaxValue - values.Stone ||
+            gold > int.MaxValue - values.Gold || food > int.MaxValue - values.Food) return false;
+        wood += values.Wood; stone += values.Stone; gold += values.Gold; food += values.Food;
+        OnResourcesChanged?.Invoke();
+        return true;
+    }
+
     public bool CanAfford(ResourceCost cost)
     {
         if (!cost.IsValid)

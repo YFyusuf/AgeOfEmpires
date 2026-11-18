@@ -243,30 +243,14 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
         spawnedUnitCounts[owner]++;
     }
 
-    private bool TryFindUnitPosition(NetworkObject prefab, Vector3 desired, Vector3 basePosition, out Vector3 position)
+    public NetworkObject GetUnitPrefab(RTSUnitKind kind) => kind switch
     {
-        // Project onto terrain before sampling: spawn markers may be at y=0.
-        for (int attempt = 0; attempt < 129; attempt++)
-        {
-            float angle = attempt * 2.399963f;
-            float radius = attempt == 0 ? 0f : 1.5f * Mathf.Sqrt(attempt);
-            Vector3 candidate = desired + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-            candidate.y = terrain.SampleHeight(candidate) + terrain.transform.position.y;
-            if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 1f, NavMesh.AllAreas)) continue;
-            Vector3 delta = hit.position - basePosition;
-            delta.y = 0f;
-            if (delta.sqrMagnitude > 35f * 35f) continue;
-            bool separated = true;
-            foreach (Vector3 occupied in occupiedSpawns)
-                if ((occupied - hit.position).sqrMagnitude < 2.5f * 2.5f) { separated = false; break; }
-            if (!separated || !NetworkSpawnPosition.IsClear(hit.position, prefab)) continue;
-            position = hit.position;
-            return true;
-        }
-        position = default;
-        Debug.LogError($"No distinct walkable spawn near base {basePosition}; desired={desired}, prefab={prefab.name}. Check terrain/NavMesh coverage.");
-        return false;
-    }
+        RTSUnitKind.Worker => workerPrefab, RTSUnitKind.Builder => builderPrefab,
+        RTSUnitKind.Soldier => soldierPrefab, RTSUnitKind.Archer => archerPrefab, _ => null
+    };
+
+    private bool TryFindUnitPosition(NetworkObject prefab, Vector3 desired, Vector3 basePosition, out Vector3 position)
+        => NetworkSpawnPosition.TryFindNearBase(prefab, desired, basePosition, terrain, occupiedSpawns, out position);
 
     private void InitializePlayerPopulations()
     {

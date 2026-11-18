@@ -44,6 +44,7 @@ public class RTSCameraController : MonoBehaviour
 
     void Update()
     {
+        if (RTSDemoPanel.IsEditingText) return;
         if (Keyboard.current == null || Mouse.current == null)
             return;
 
