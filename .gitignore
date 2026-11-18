@@ -31,3 +31,13 @@ sysinfo.txt
 
 # TextMesh Pro sample assets
 /Assets/TextMesh Pro/Examples & Extras/
+
+# Local AI environment, credentials, and transient traces
+/ai/.venv/
+/ai/.local/
+/ai/rag/index/
+__pycache__/
+*.pyc
+/.ai-work/
+
+/ai/agent/runtime.py.bak

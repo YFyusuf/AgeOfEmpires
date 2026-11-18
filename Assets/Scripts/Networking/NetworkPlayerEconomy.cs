@@ -39,6 +39,8 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
 
     [Networked] public int Population { get; set; }
     [Networked] public int PopulationCapacity { get; set; }
+    [Networked] public int MatchOutcome { get; private set; }
+    public void SetMatchOutcome(int value) { if (HasServerAuthority() && MatchOutcome == 0 && value >= 1 && value <= 3) MatchOutcome = value; }
 
     public static NetworkPlayerEconomy Find(NetworkRunner runner, PlayerRef owner)
     {

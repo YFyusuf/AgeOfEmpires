@@ -69,6 +69,8 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
         UnitProduction production = GetComponent<UnitProduction>();
         if (option.unitData == null || option.networkPrefab == null || production == null)
             return "Unit network prefab is not configured.";
+        if (GetComponent<Building>() == null || !GetComponent<Building>().isBuilt) return "Building is not complete.";
+        if (orders.Count >= 40) return "Production queue is full.";
         bool allowed = false;
         foreach (UnitData unit in production.AvailableUnits)
             if (unit == option.unitData) allowed = true;
@@ -93,6 +95,14 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
         orders.Enqueue(new ProductionOrder { option = option, position = hit.position });
         if (orders.Count == 1) StartNext();
         return null;
+    }
+
+    public UnitData FindOption(string unitType) => options.Find(option => option.unitData != null && option.unitData.unitName == unitType).unitData;
+    public int QueuedCount => orders.Count;
+    public string TryQueueForPlayer(PlayerRef owner, UnitData unit, Vector3 position)
+    {
+        if (Object == null || !Object.IsValid || !HasStateAuthority || Object.InputAuthority != owner) return "Production ownership denied.";
+        return QueueProduction(options.FindIndex(option => option.unitData == unit), position);
     }
 
     private void StartNext()

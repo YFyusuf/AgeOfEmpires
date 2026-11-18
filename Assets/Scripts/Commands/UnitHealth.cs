@@ -12,6 +12,27 @@ public class UnitHealth : MonoBehaviour
 
     public int MaxHealth => maxHealth;
     public int CurrentHealth => currentHealth;
+    public float CombatDistance(Vector3 observer)
+    {
+        Building building = GetComponent<Building>();
+        if (building == null) return Vector3.Distance(observer, transform.position);
+        Bounds bounds = building.GetVisualBounds();
+        Vector3 point = observer; point.y = bounds.center.y;
+        Vector3 delta = bounds.ClosestPoint(point) - point; delta.y = 0;
+        return delta.magnitude;
+    }
+    public Vector3 CombatApproach(Vector3 observer)
+    {
+        Building building = GetComponent<Building>();
+        if (building == null) return transform.position;
+        Bounds bounds = building.GetVisualBounds();
+        Vector3 point = observer; point.y = bounds.center.y;
+        Vector3 edge = bounds.ClosestPoint(point);
+        Vector3 outward = observer - bounds.center; outward.y = 0;
+        edge += outward.normalized * 0.8f;
+        edge.y = Terrain.activeTerrain != null ? Terrain.activeTerrain.SampleHeight(edge) + Terrain.activeTerrain.transform.position.y : observer.y;
+        return edge;
+    }
 
     public event Action<int, int> OnHealthChanged;
 
@@ -70,7 +91,8 @@ public class UnitHealth : MonoBehaviour
         GetComponent<UnitSelection>()?.Deselect();
         if (networkObject != null && networkObject.IsValid)
         {
-            NetworkPlayerEconomy.Find(networkObject.Runner, networkObject.InputAuthority)?.ReleasePopulation();
+            if (GetComponent<UnitSelection>() != null)
+                NetworkPlayerEconomy.Find(networkObject.Runner, networkObject.InputAuthority)?.ReleasePopulation();
             networkObject.Runner.Despawn(networkObject);
         }
         else Destroy(gameObject);

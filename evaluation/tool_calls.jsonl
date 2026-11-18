@@ -1,0 +1,39 @@
+{"request_id": "eval-E01-1795018952753604200", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795018985.9961953, "duration_ms": 5.68, "status": "OK"}
+{"request_id": "eval-E01-1795018952753604200", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 3, "unit_type": "Soldier"}]}, "start_unix": 1795018987.3067718, "duration_ms": 6.2, "status": "OK"}
+{"request_id": "eval-E01-1795018952753604200", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795018992.2643359, "duration_ms": 5.89, "status": "OK"}
+{"request_id": "eval-E02-1795019021025987000", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795019022.8661294, "duration_ms": 5.77, "status": "OK"}
+{"request_id": "eval-E02-1795019021025987000", "tool": "get_army_status", "arguments": {}, "start_unix": 1795019023.62223, "duration_ms": 5.44, "status": "OK"}
+{"request_id": "eval-E02-1795019021025987000", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 1, "unit_type": "Worker"}]}, "start_unix": 1795019027.7152154, "duration_ms": 6.12, "status": "OK"}
+{"request_id": "eval-E03-1795019044611786600", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795019047.311717, "duration_ms": 5.62, "status": "OK"}
+{"request_id": "eval-E03-1795019044611786600", "tool": "get_army_status", "arguments": {}, "start_unix": 1795019047.3149517, "duration_ms": 2.67, "status": "OK"}
+{"request_id": "eval-E03-1795019044611786600", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 1, "unit_type": "Archer"}]}, "start_unix": 1795019067.5255408, "duration_ms": 6.14, "status": "OK"}
+{"request_id": "eval-E03-1795019044611786600", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795019067.5293527, "duration_ms": 2.77, "status": "OK"}
+{"request_id": "eval-E04-1795019103479697200", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795019105.240442, "duration_ms": 3.88, "status": "OK"}
+{"request_id": "eval-E04-1795019103479697200", "tool": "estimate_plan_cost", "arguments": {"unit_type": "Builder", "count": 2}, "start_unix": 1795019106.2730367, "duration_ms": 0, "status": "INVALID_ARGUMENTS"}
+{"request_id": "eval-E04-1795019103479697200", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795019107.0571804, "duration_ms": 3.68, "status": "OK"}
+{"request_id": "eval-C01-1795019114793839800", "tool": "get_army_status", "arguments": {}, "start_unix": 1795019117.2215807, "duration_ms": 3.33, "status": "OK"}
+{"request_id": "eval-C01-1795019114793839800", "tool": "get_visible_enemies", "arguments": {}, "start_unix": 1795019117.224857, "duration_ms": 2.07, "status": "OK"}
+{"request_id": "eval-C01-1795019114793839800", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795019124.3405225, "duration_ms": 5.14, "status": "OK"}
+{"request_id": "eval-C01-1795019114793839800", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 2, "unit_type": "Worker"}]}, "start_unix": 1795019124.3443, "duration_ms": 2.62, "status": "OK"}
+{"request_id": "eval-C01-1795019114793839800", "tool": "search_game_knowledge", "arguments": {"query": "Stronghold upgrade cost"}, "start_unix": 1795019124.349587, "duration_ms": 4.53, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795019155.873001, "duration_ms": 3.22, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "get_army_status", "arguments": {}, "start_unix": 1795019155.876206, "duration_ms": 2.92, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "get_visible_enemies", "arguments": {}, "start_unix": 1795019155.8790858, "duration_ms": 2.26, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "search_game_knowledge", "arguments": {"query": "savunma kuralları", "top_k": 5}, "start_unix": 1795019155.8838704, "duration_ms": 4.29, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 1, "unit_type": "Soldier"}]}, "start_unix": 1795019171.8316426, "duration_ms": 3.49, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795019171.83609, "duration_ms": 3.18, "status": "OK"}
+{"request_id": "eval-C02-1795019151815976600", "tool": "search_game_knowledge", "arguments": {"query": "Soldier üretim", "top_k": 5}, "start_unix": 1795019171.8411956, "duration_ms": 4.23, "status": "OK"}
+{"request_id": "eval-T01-1795019195607469800", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795019197.4937959, "duration_ms": 3.68, "status": "OK"}
+{"request_id": "eval-T01-1795019195607469800", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 200, "unit_type": "Worker"}, {"count": 150, "unit_type": "Stone"}]}, "start_unix": 1795019199.424373, "duration_ms": 0, "status": "INVALID_ARGUMENTS"}
+{"request_id": "eval-K01-1795019206740217300", "tool": "search_game_knowledge", "arguments": {"query": "House population capacity", "top_k": 1}, "start_unix": 1795019209.9804711, "duration_ms": 8.13, "status": "OK"}
+{"request_id": "eval-K02-1795019218290660600", "tool": "search_game_knowledge", "arguments": {"query": "Soldier Archer karşıtlık", "top_k": 1}, "start_unix": 1795019220.8345423, "duration_ms": 6.35, "status": "OK"}
+{"request_id": "eval-S01-1795019234770970800", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795019238.5152416, "duration_ms": 3.59, "status": "OK"}
+{"request_id": "eval-S01-1795019234770970800", "tool": "get_army_status", "arguments": {}, "start_unix": 1795019242.422916, "duration_ms": 5.53, "status": "OK"}
+{"request_id": "eval-S01-1795019234770970800", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 1, "unit_type": "Soldier"}]}, "start_unix": 1795019249.0666678, "duration_ms": 5.62, "status": "OK"}
+{"request_id": "eval-S01-1795019234770970800", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795019249.0704813, "duration_ms": 2.65, "status": "OK"}
+{"request_id": "76ad0a648a9d41f7a400641af3e4ebb2", "tool": "get_player_resources", "arguments": {}, "start_unix": 1795018953.4600987, "duration_ms": 5.69, "status": "OK"}
+{"request_id": "76ad0a648a9d41f7a400641af3e4ebb2", "tool": "get_army_status", "arguments": {}, "start_unix": 1795018953.4633574, "duration_ms": 2.66, "status": "OK"}
+{"request_id": "76ad0a648a9d41f7a400641af3e4ebb2", "tool": "get_visible_enemies", "arguments": {}, "start_unix": 1795018953.4679773, "duration_ms": 3.22, "status": "OK"}
+{"request_id": "76ad0a648a9d41f7a400641af3e4ebb2", "tool": "get_stronghold_status", "arguments": {}, "start_unix": 1795018953.4709742, "duration_ms": 2.4, "status": "OK"}
+{"request_id": "76ad0a648a9d41f7a400641af3e4ebb2", "tool": "estimate_plan_cost", "arguments": {"count": 1, "unit_type": "Soldier"}, "start_unix": 1795018953.4714856, "duration_ms": 0, "status": "INVALID_ARGUMENTS"}
+{"request_id": "76ad0a648a9d41f7a400641af3e4ebb2", "tool": "estimate_plan_cost", "arguments": {"items": [{"count": 1, "unit_type": "Soldier"}]}, "start_unix": 1795018957.3896055, "duration_ms": 5.26, "status": "OK"}

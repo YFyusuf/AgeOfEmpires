@@ -26,6 +26,7 @@ public class RTSBuildingController : MonoBehaviour
     private void Update()
     {
         if (RTSDemoPanel.IsEditingText) return;
+        if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
         if (Mouse.current == null || mainCamera == null)
             return;
 

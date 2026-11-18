@@ -1,0 +1,47 @@
+[
+  {
+    "source_id": "rule_population_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "Population includes living and queued/reserved units. House adds 5 capacity after construction; normal production spends resources and reserves 1 per unit."
+  },
+  {
+    "source_id": "rule_fog_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "Own units/buildings reveal circular sight on the same per-player FogGrid. AI only receives currently visible enemies. Exploration memory alone is not current visibility."
+  },
+  {
+    "source_id": "rule_patrol_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "At least 10 living Soldiers are required for automatic Stronghold patrol. Existing manual commands temporarily override patrol. Patrol duty count is Host local."
+  },
+  {
+    "source_id": "rule_resources_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "Worker harvests Wood Stone Gold Food from a node; authoritative Harvest immediately deposits credits into the owner wallet. Physical carrying and a delivery trip are not implemented."
+  },
+  {
+    "source_id": "rule_victory_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "A player loses when all three core structures Stronghold, Town Center and Barracks have been destroyed. Destroying only Stronghold is insufficient."
+  },
+  {
+    "source_id": "rule_counter_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "Soldier deals 25 percent more melee damage to Archer. Archer has ranged advantage but is vulnerable when melee closes."
+  },
+  {
+    "source_id": "rule_formation_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "Group movement uses FormationManager grid slots with NavMesh projection and nearest-unit assignment."
+  },
+  {
+    "source_id": "rule_approval_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "AI cannot use demo APIs. Every effective action requires player Approve then current Host validation. Reject has no gameplay effect."
+  },
+  {
+    "source_id": "rule_strategy_v1",
+    "origin": "Assets/Scripts (see requirements matrix)",
+    "text": "Defense: compare your own army with currently visible enemies, economy and production capacity before deciding training versus upgrading. Never infer hidden enemy composition."
+  }
+]

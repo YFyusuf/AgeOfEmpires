@@ -1,0 +1,11 @@
+{
+  "prompts": 10,
+  "successful_responses": 10,
+  "mean_ms": 31877.260000000002,
+  "median_ms": 30176.864999999998,
+  "slowest_ms": 68270.61,
+  "exact_tool_set_accuracy": 0.3,
+  "tool_precision": 0.59375,
+  "tool_recall": 0.9047619047619048,
+  "invalid_action_rate": "See unity_evaluation.json: measured by actual Host validator, not guessed by Python."
+}

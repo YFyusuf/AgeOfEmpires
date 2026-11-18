@@ -48,6 +48,10 @@ GameObject:
   - component: {fileID: 2215511491047365035}
   - component: {fileID: -150303247164606608}
   - component: {fileID: 8282346126594126194}
+  - component: {fileID: 8498554081881467923}
+  - component: {fileID: 1602659934072778646}
+  - component: {fileID: 8126065615471850144}
+  - component: {fileID: 7469013156245017753}
   m_Layer: 6
   m_Name: NetworkBarracks
   m_TagString: Untagged
@@ -170,6 +174,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 2215511491047365035}
   - {fileID: -150303247164606608}
+  - {fileID: 8126065615471850144}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &2215511491047365035
 MonoBehaviour:
@@ -240,9 +245,67 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogEntity
   sightRadius: 26
+--- !u!114 &8498554081881467923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8959208773065730550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
+  maxHealth: 800
+--- !u!114 &1602659934072778646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8959208773065730550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b41ec1304be064d4c9a273be9d08e2d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitTeam
+  teamId: 1
+--- !u!114 &8126065615471850144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8959208773065730550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2201, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
+  _Health: 0
+--- !u!114 &7469013156245017753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8959208773065730550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 791194a777e793f4183c3d9ce3119c39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Building
+  buildingName: Barracks
+  grantsPopulationCapacity: 0
+  costType: 0
+  buildCost: 100
+  buildTime: 10
+  isBuilt: 1
+  constructionStarted: 0
 --- !u!1001 &1191358057676511991
 PrefabInstance:
   m_ObjectHideFlags: 0

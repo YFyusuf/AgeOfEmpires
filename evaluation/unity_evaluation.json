@@ -1,0 +1,7 @@
+{
+    "total_actions": 6,
+    "rejected_actions": 1,
+    "reasons": [
+        "E02: Invalid visible House position."
+    ]
+}

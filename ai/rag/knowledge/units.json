@@ -1,0 +1,22 @@
+[
+  {
+    "source_id": "unit_archer_v1",
+    "origin": "Assets/Data/Units/ArcherData.asset; Assets/Prefabs/ArcherUnit.prefab",
+    "text": "Archer: cost 75 Wood, production time 2 seconds, population 1, trained at Barracks. Actual serialized stats: {'maxHealth': '100', 'm_Speed': '3.5', 'attackDamage': '15', 'attackRange': '10', 'attackCooldown': '2'}. Ranged support, vulnerable to Soldier closing the distance."
+  },
+  {
+    "source_id": "unit_builder_v1",
+    "origin": "Assets/Data/Units/BuilderData.asset; Assets/Prefabs/BuilderUnit.prefab",
+    "text": "Builder: cost 50 Wood, production time 2 seconds, population 1, trained at Town Center. Actual serialized stats: {'maxHealth': '100', 'm_Speed': '3.5', 'attackDamage': 'no attack component', 'attackRange': 'no attack component', 'attackCooldown': 'no attack component'}. Constructs House, adding 5 capacity when completed."
+  },
+  {
+    "source_id": "unit_soldier_v1",
+    "origin": "Assets/Data/Units/SoldierData.asset; Assets/Prefabs/SoldierUnit.prefab",
+    "text": "Soldier: cost 75 Wood, production time 2 seconds, population 1, trained at Barracks. Actual serialized stats: {'maxHealth': '100', 'm_Speed': '3.5', 'attackDamage': '20', 'attackRange': '2.5', 'attackCooldown': '1.5'}. Melee fighter; 25% bonus damage against Archer at close range."
+  },
+  {
+    "source_id": "unit_worker_v1",
+    "origin": "Assets/Data/Units/WorkerData.asset; Assets/Prefabs/WorkerUnit.prefab",
+    "text": "Worker: cost 50 Food, production time 1.5 seconds, population 1, trained at Town Center. Actual serialized stats: {'maxHealth': '100', 'm_Speed': '3.5', 'attackDamage': 'no attack component', 'attackRange': 'no attack component', 'attackCooldown': 'no attack component'}. Gathers resources and automatically credits the owner economy at the node; no physical carry/deposit trip is implemented."
+  }
+]

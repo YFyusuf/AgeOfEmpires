@@ -1,0 +1,6 @@
+{"id": "E01", "error": "AI unavailable or invalid response (ExceptionGroup); no game action executed"}
+{"id": "E02", "error": "AI unavailable or invalid response (ExceptionGroup); no game action executed"}
+{"id": "E03", "plan": {"summary": "Nüfusunuz ve kaynaklarınız, bir Archer üretmeye uygun görünmektedir.", "confidence": 0.8, "reason": "Nüfusunuz 4 ve kaynaklarınız yeterli (2000 wood, 2000 stone, 2000 gold, 2000 food). Ancak, precise maliyet bilgisi için daha fazla detay gerekmektedir.", "estimated_cost": "", "evidence": "", "source_ids": [], "actions": [{"action_type": "TRAIN_UNIT", "unit_type": "Archer", "count": 1, "actor_ids": [], "target_id": 0, "building_type": "House", "x": 0, "y": 0, "z": 0, "reason": "Nüfus ve kaynak durumunuz uygun."}], "plan_id": "821de56f-b091-477c-8d32-ca8ccb8e138a", "snapshot_version": "753c42166106455a9aa8526fa7e1dc02"}, "tool_calls": ["get_player_resources", "estimate_plan_cost", "get_stronghold_status"], "duration_ms": 7205.08}
+{"id": "E04", "error": "AI unavailable or invalid response (ExceptionGroup); no game action executed"}
+{"id": "C01", "error": "AI unavailable or invalid response (ExceptionGroup); no game action executed"}
+{"id": "C02"}

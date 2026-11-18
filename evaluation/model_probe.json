@@ -1,0 +1,52 @@
+{
+  "plan": {
+    "plan_id": "afe07fb8-fbce-4275-b64a-3192bd29d0a3",
+    "snapshot_version": "fixture-v1",
+    "summary": "",
+    "confidence": 0,
+    "reason": "Ensuring stronghold and army readiness for potential threats.",
+    "estimated_cost": "",
+    "evidence": "",
+    "source_ids": [
+      "rule_victory_v1",
+      "rule_strategy_v1"
+    ],
+    "actions": [
+      {
+        "action_type": "UPGRADE_STRONGHOLD",
+        "unit_type": "",
+        "count": 0,
+        "actor_ids": [],
+        "target_id": 0,
+        "building_type": "",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "reason": "Upgrade stronghold to level 2 for better defense."
+      },
+      {
+        "action_type": "TRAIN_UNIT",
+        "unit_type": "Soldier",
+        "count": 1,
+        "actor_ids": [],
+        "target_id": 0,
+        "building_type": "House",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "reason": "Train additional Soldier to strengthen the army."
+      }
+    ]
+  },
+  "tool_calls": [
+    "get_player_resources",
+    "get_army_status",
+    "get_visible_enemies",
+    "get_stronghold_status",
+    "search_game_knowledge",
+    "search_game_knowledge",
+    "estimate_plan_cost",
+    "estimate_plan_cost"
+  ],
+  "duration_ms": 46136.64
+}

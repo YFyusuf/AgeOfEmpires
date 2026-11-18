@@ -1,0 +1,22 @@
+[
+  {
+    "source_id": "building_networkstronghold_v1",
+    "origin": "Assets/Prefabs/MultiplayerBuildings/NetworkStronghold.prefab",
+    "text": "NetworkStronghold: buildingName=Stronghold, cost=100 0, maxHealth=1500. Existing player-owned base structure; production requires the correct owner and a built building."
+  },
+  {
+    "source_id": "building_networktowncenter_v1",
+    "origin": "Assets/Prefabs/MultiplayerBuildings/NetworkTownCenter.prefab",
+    "text": "NetworkTownCenter: buildingName=Town Center, cost=100 0, maxHealth=1000. Existing player-owned base structure; production requires the correct owner and a built building."
+  },
+  {
+    "source_id": "building_networkbarracks_v1",
+    "origin": "Assets/Prefabs/MultiplayerBuildings/NetworkBarracks.prefab",
+    "text": "NetworkBarracks: buildingName=Barracks, cost=100 0, maxHealth=800. Existing player-owned base structure; production requires the correct owner and a built building."
+  },
+  {
+    "source_id": "building_networkhouse_v1",
+    "origin": "Assets/Prefabs/MultiplayerBuildings/NetworkHouse.prefab",
+    "text": "NetworkHouse: buildingName=SmallHouse, cost=100 0, maxHealth=400. House is the only runtime constructible building and grants +5 population capacity after completion."
+  }
+]

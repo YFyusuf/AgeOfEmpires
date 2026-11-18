@@ -80,6 +80,11 @@ public sealed class NetworkStrongholdUpgrade : NetworkBehaviour
             return "Upgrade failed. Resources refunded.";
         }
     }
+    public string TryUpgradeForPlayer(PlayerRef owner, int expectedLevel)
+    {
+        if (Object == null || !Object.IsValid || !HasStateAuthority || Object.InputAuthority != owner) return "Upgrade ownership denied.";
+        return TryUpgradeOnHost(expectedLevel);
+    }
     [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
     private void RPC_Result(string error)
     {

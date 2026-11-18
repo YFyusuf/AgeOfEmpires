@@ -90,6 +90,10 @@ public sealed class RTSPlayerHUD : MonoBehaviour
             if (controls == null) controls = sessionLauncher.gameObject.AddComponent<DemoSessionControls>();
             RTSDemoPanel view = gameObject.AddComponent<RTSDemoPanel>();
             view.Initialize(this, canvasObject.GetComponent<RectTransform>(), controls);
+            AiCommanderService ai = sessionLauncher.GetComponent<AiCommanderService>();
+            if (ai == null) ai = sessionLauncher.gameObject.AddComponent<AiCommanderService>();
+            gameObject.AddComponent<AiCommanderPanel>().Initialize(this, canvasObject.GetComponent<RectTransform>(), ai);
+            if (sessionLauncher.GetComponent<MatchResultService>() == null) sessionLauncher.gameObject.AddComponent<MatchResultService>();
         }
         offline = ResourceManager.Instance;
         if (offline != null) offline.OnResourcesChanged += RefreshResources;

@@ -52,10 +52,7 @@ public class UnitCombat : MonoBehaviour
         if (!myTeam.IsEnemy(targetTeam) || !RTSFogOfWar.CanSee(gameObject, target.gameObject))
             return;
 
-        float distance = Vector3.Distance(
-            transform.position,
-            target.transform.position
-        );
+        float distance = target.CombatDistance(transform.position);
 
         if (distance > attackRange)
             return;
@@ -68,7 +65,7 @@ public class UnitCombat : MonoBehaviour
             swordAnimation.PlayAttack();
 
         GetComponent<NetworkUnitState>()?.PlayMelee();
-        target.TakeDamage(attackDamage);
+        target.TakeDamage(CounterDamage(attackDamage, GetComponent<UnitSelection>()?.Data?.unitName, target.GetComponent<UnitSelection>()?.Data?.unitName));
 
         nextAttackTime = Time.time + attackCooldown;
 
@@ -76,4 +73,6 @@ public class UnitCombat : MonoBehaviour
             $"{gameObject.name} kılıçla saldırdı! Hasar: {attackDamage}"
         );
     }
+    public static int CounterDamage(int damage, string attacker, string defender) =>
+        attacker == "Soldier" && defender == "Archer" ? (int)System.Math.Min(int.MaxValue, (long)damage * 125 / 100) : damage;
 }

@@ -39,10 +39,7 @@ public class RangedCombat : MonoBehaviour
         if (!myTeam.IsEnemy(targetTeam) || !RTSFogOfWar.CanSee(gameObject, target.gameObject))
             return;
 
-        float distance = Vector3.Distance(
-            transform.position,
-            target.transform.position
-        );
+        float distance = target.CombatDistance(transform.position);
 
         if (distance > attackRange || Time.time < nextAttackTime)
             return;
@@ -92,10 +89,7 @@ public class RangedCombat : MonoBehaviour
         {
             UnitTeam targetTeam = target.GetComponent<UnitTeam>();
 
-            float distance = Vector3.Distance(
-                transform.position,
-                target.transform.position
-            );
+            float distance = target.CombatDistance(transform.position);
 
             if (myTeam.IsEnemy(targetTeam) && distance <= attackRange && RTSFogOfWar.CanSee(gameObject, target.gameObject))
             {

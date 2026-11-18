@@ -20,6 +20,10 @@ GameObject:
   - component: {fileID: 722173313234291490}
   - component: {fileID: 2423196916503190731}
   - component: {fileID: 7150066244977440195}
+  - component: {fileID: 7065477348506116849}
+  - component: {fileID: 1201285331599409509}
+  - component: {fileID: 8767397446076496232}
+  - component: {fileID: 4971591905191825516}
   m_Layer: 0
   m_Name: NetworkStronghold
   m_TagString: Untagged
@@ -63,6 +67,7 @@ MonoBehaviour:
   NetworkedBehaviours:
   - {fileID: 352163139263083466}
   - {fileID: 6063407215753316337}
+  - {fileID: 8767397446076496232}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &352163139263083466
 MonoBehaviour:
@@ -115,7 +120,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bb3c05296d5a6e9419c3ce84cea6059e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBoundary
   halfWidth: 25
   halfLength: 25
@@ -129,7 +134,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 40054d17a2da8a742acd9b1abe94afa3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StrongholdDefenseZone
   halfWidth: 10
   halfLength: 10
@@ -143,7 +148,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 066800f4b9e2d344aa495f7cc686ca68, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseExpansionController
   outerBoundary: {fileID: 6467059346300881758}
   innerBoundary: {fileID: 8553016800529854201}
@@ -160,7 +165,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 63e6bc3b94af43749826e82f834282af, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StrongholdLevelController
   visualController: {fileID: 5881451243298468228}
   expansionController: {fileID: 9006293067295333289}
@@ -177,7 +182,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 47e588b879329974da9bd881a4001582, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSelection
 --- !u!114 &6063407215753316337
 MonoBehaviour:
@@ -189,7 +194,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bb70ca2d1dbaa32439aa6f7aaf82fbd5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkStrongholdUpgrade
   _Level: 0
 --- !u!114 &722173313234291490
@@ -202,7 +207,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 92893bfb464ec6b468ee3d7fd3703ecc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseFenceController
   segmentPrefab: {fileID: 3804938528278700698, guid: ce27b4409a14cba4fb12d72a979d436f, type: 3}
   segmentLength: 2.10405
@@ -217,7 +222,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 994fa9de5ccb53640b2dd95b1cb01557, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StrongholdPatrolController
   minimumSoldiers: 10
   patrolFraction: 0.25
@@ -233,9 +238,67 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogEntity
   sightRadius: 30
+--- !u!114 &7065477348506116849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7966654054631851402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
+  maxHealth: 1500
+--- !u!114 &1201285331599409509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7966654054631851402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b41ec1304be064d4c9a273be9d08e2d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitTeam
+  teamId: 1
+--- !u!114 &8767397446076496232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7966654054631851402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2201, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
+  _Health: 0
+--- !u!114 &4971591905191825516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7966654054631851402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 791194a777e793f4183c3d9ce3119c39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Building
+  buildingName: Stronghold
+  grantsPopulationCapacity: 0
+  costType: 0
+  buildCost: 100
+  buildTime: 10
+  isBuilt: 1
+  constructionStarted: 0
 --- !u!1001 &2506983270349149693
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -307,5 +370,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 047ce1b6dbbcf7749a3e0d3cb86d7a7e, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StrongholdVisualController

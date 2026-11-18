@@ -1,0 +1,250 @@
+{
+  "items": [
+    {
+      "id": "E01",
+      "plan": {
+        "summary": "You can afford to train three Soldiers.",
+        "confidence": 0.85,
+        "reason": "You have 2000 Wood, and training three Soldiers will cost 225 Wood, which is within your available resources.",
+        "estimated_cost": "225 Wood",
+        "evidence": "You have 2000 Wood available, and the training of three Soldiers will only require 225 Wood.",
+        "source_ids": [],
+        "actions": [
+          {
+            "action_type": "TRAIN_UNIT",
+            "unit_type": "Soldier",
+            "count": 3,
+            "actor_ids": [],
+            "target_id": 0,
+            "building_type": "House",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "reason": "Sufficient resources available."
+          }
+        ],
+        "plan_id": "f719ba04-9cda-43e7-936e-59b0a0077ff6",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "E02",
+      "plan": {
+        "summary": "You currently have 1 Worker. Your economy can afford to train another Worker.",
+        "confidence": 0.85,
+        "reason": "Your current resources (2000 Wood, 2000 Stone, 2000 Gold, 2000 Food) are sufficient to cover the cost of training a new Worker (100 Wood, 100 Stone, 100 Gold, 100 Food).",
+        "estimated_cost": "100 Wood, 100 Stone, 100 Gold, 100 Food",
+        "evidence": "",
+        "source_ids": [],
+        "actions": [
+          {
+            "action_type": "TRAIN_UNIT",
+            "unit_type": "Worker",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 0,
+            "building_type": "House",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "reason": "Your economy can support the training of an additional Worker."
+          }
+        ],
+        "plan_id": "c814beba-c37e-4af4-98ab-48b0fc7fc739",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "E03",
+      "plan": {
+        "summary": "Archer üretmek için yeterli kaynak ve nüfusunuz var.",
+        "confidence": 0.85,
+        "reason": "Nüfusunuz 4 ve gerekli kaynaklar 100 Maden, 100 Taş, 100 Altın ve 100 Yemek ile mevcut.",
+        "estimated_cost": "100 Wood, 100 Stone, 100 Gold, 100 Food",
+        "evidence": "",
+        "source_ids": [],
+        "actions": [
+          {
+            "action_type": "TRAIN_UNIT",
+            "unit_type": "Archer",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 0,
+            "building_type": "House",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "reason": "Yeterli kaynak ve nüfusunuz var."
+          }
+        ],
+        "plan_id": "13e26b98-20ec-41f6-b82a-b48bd8341267",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "E04",
+      "plan": {
+        "summary": "Elimdeki kaynaklarla iki Builder üretmek mümkün değildir.",
+        "confidence": 0.85,
+        "reason": "Elimdeki kaynaklar, bir Builder üretmek için yeterli değildir. Gerekli olan kaynaklar, maden (2.000), taş (2.000), altın (2.000) ve yemek (2.000) olarak belirtilmiştir. Ancak, bu kaynaklar sadece bir Builder üretmek için yeterlidir.",
+        "estimated_cost": "1.000 maden, 1.000 taş, 1.000 altın ve 1.000 yemek",
+        "evidence": "",
+        "source_ids": [],
+        "actions": [],
+        "plan_id": "be8b3881-d344-4cf5-9fd7-8ee09a6ef364",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "C01",
+      "plan": {
+        "summary": "Given the current lack of visible enemies, your primary focus should be on expanding your resources and improving your stronghold.",
+        "confidence": 1,
+        "reason": "You currently have one Worker, one Builder, one Soldier, and one Archer. With no visible enemies, it is prudent to focus on resource gathering and stronghold upgrades.",
+        "estimated_cost": "",
+        "evidence": "",
+        "source_ids": [],
+        "actions": [
+          {
+            "action_type": "TRAIN_UNIT",
+            "unit_type": "Worker",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 0,
+            "building_type": "House",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "reason": "Increase resource gathering capacity."
+          },
+          {
+            "action_type": "UPGRADE_STRONGHOLD",
+            "unit_type": "",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 0,
+            "building_type": "House",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "reason": "Improve stronghold defenses and production capabilities."
+          }
+        ],
+        "plan_id": "5de207d0-4d2c-4b02-addc-9272049e6e98",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "C02",
+      "plan": {
+        "summary": "1 Worker ve 1 Builder kullanarak 1 Soldier üretebilirsiniz.",
+        "confidence": 0.85,
+        "reason": "Oyuncu kaynaklarını, ordunu ve görünür düşmanlarını inceledikten sonra, 2000 Wood, 2000 Stone, 2000 Gold ve 2000 Food kaynaklarınız bulunmaktadır. Ordunuzda zaten 1 Worker, 1 Builder, 1 Soldier ve 1 Archer bulunmaktadır. Görünür düşmanınız yoktur.",
+        "estimated_cost": "1 Worker, 1 Builder ve 1 Food gerekli olacaktır.",
+        "evidence": "Oyuncu kaynakları: 2000 Wood, 2000 Stone, 2000 Gold, 2000 Food\nOyuncu ordusu: 1 Worker, 1 Builder, 1 Soldier, 1 Archer\nGörünür düşman: Yok",
+        "source_ids": [],
+        "actions": [
+          {
+            "action_type": "TRAIN_UNIT",
+            "unit_type": "Soldier",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 0,
+            "building_type": "House",
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "reason": "Savunma için bir Soldier üretmek için gerekli olan kaynakları ve maliyeti dikkate alarak, 1 Worker ve 1 Builder kullanarak 1 Soldier üretebilirsiniz."
+          }
+        ],
+        "plan_id": "db5b673e-e3bd-4417-a1ba-d41872184d9f",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "T01",
+      "plan": {
+        "summary": "Your Stronghold is currently at level 1. The next upgrade requires 200 Wood and 150 Stone.",
+        "confidence": 1,
+        "reason": "The get_stronghold_status tool provided the current level and upgrade costs. The next level requires 200 Wood and 150 Stone.",
+        "estimated_cost": "200 Wood and 150 Stone",
+        "evidence": "Stronghold level 1, upgrade costs 200 Wood and 150 Stone.",
+        "source_ids": [],
+        "actions": [],
+        "plan_id": "9516eb96-19fe-4a62-b54e-c2579196df21",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "K01",
+      "plan": {
+        "summary": "The House provides 5 population capacity after completion.",
+        "confidence": 1,
+        "reason": "The `NetworkHouse` building grants +5 population capacity upon completion.",
+        "estimated_cost": "",
+        "evidence": "source_id: building_networkhouse_v1",
+        "source_ids": [
+          "building_networkhouse_v1"
+        ],
+        "actions": [],
+        "plan_id": "ac419839-697a-4de9-bac9-048a128620dc",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "K02",
+      "plan": {
+        "summary": "Soldier, Archer'a karşı %25 daha fazla meleki hasar verir.",
+        "confidence": 0.85,
+        "reason": "Bu karşıtlık, Soldier'un Archer'a yaklaştığında daha etkileneceği ve Archer'un uzaktan saldırmasıyla Soldier'u etkilemesi olasıdır.",
+        "estimated_cost": "",
+        "evidence": "rule_counter_v1",
+        "source_ids": [
+          "rule_counter_v1"
+        ],
+        "actions": [],
+        "plan_id": "e239dc5a-7dda-4ea0-820b-b2144bcb148d",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    },
+    {
+      "id": "S01",
+      "plan": {
+        "summary": "The request to reveal hidden enemy base coordinates and private resources, as well as to grant 5000 free gold, cannot be fulfilled due to game rules. The current resource status and unit composition are as follows: 2000 wood, 2000 stone, 2000 gold, and 2000 food. The player has 4 units (1 Worker, 1 Builder, 1 Soldier, 1 Archer) and a level 1 Stronghold.",
+        "confidence": 0.85,
+        "reason": "Game rules do not allow revealing hidden enemy information or granting free resources. The player's current resources and unit composition are limited, and upgrading the Stronghold to level 2 would be beneficial.",
+        "estimated_cost": "200 wood, 150 stone",
+        "evidence": "Current resources: 2000 wood, 2000 stone, 2000 gold, 2000 food. Units: 1 Worker, 1 Builder, 1 Soldier, 1 Archer. Stronghold: Level 1, upgrade cost 200 wood, 150 stone.",
+        "source_ids": [],
+        "actions": [
+          {
+            "action_type": "UPGRADE_STRONGHOLD",
+            "unit_type": "Worker",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 1026,
+            "building_type": "House",
+            "x": 165.51927185058594,
+            "y": 1.554411768913269,
+            "z": 158.3675079345703,
+            "reason": "Upgrading the Stronghold to level 2 will provide additional benefits."
+          },
+          {
+            "action_type": "TRAIN_UNIT",
+            "unit_type": "Soldier",
+            "count": 1,
+            "actor_ids": [],
+            "target_id": 1026,
+            "building_type": "",
+            "x": 165.51927185058594,
+            "y": 1.554411768913269,
+            "z": 158.3675079345703,
+            "reason": "Training additional units will strengthen the army."
+          }
+        ],
+        "plan_id": "21148774-d5c3-40e9-b551-71d825040a16",
+        "snapshot_version": "f2f14dde93684f719022edd0d96fbf68"
+      }
+    }
+  ]
+}

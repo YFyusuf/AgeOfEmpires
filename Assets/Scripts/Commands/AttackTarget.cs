@@ -72,15 +72,12 @@ public class AttackTarget : MonoBehaviour
 
         nextUpdateTime = Time.time + updateInterval;
 
-        float distance = Vector3.Distance(
-            transform.position,
-            target.transform.position
-        );
+        float distance = target.CombatDistance(transform.position);
 
         if (distance > EffectiveRange)
         {
             movement.MoveTo(
-                target.transform.position,
+                target.CombatApproach(transform.position),
                 EffectiveRange * 0.8f
             );
         }

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "snapshot_version": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1600
+    },
+    "estimated_cost": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "evidence": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "maxItems": 12
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action_type": {
+            "enum": [
+              "TRAIN_UNIT",
+              "UPGRADE_STRONGHOLD",
+              "MOVE_GROUP",
+              "ATTACK_TARGET",
+              "BUILD"
+            ]
+          },
+          "unit_type": {
+            "enum": [
+              "",
+              "Worker",
+              "Builder",
+              "Soldier",
+              "Archer"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "actor_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "target_id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "building_type": {
+            "enum": [
+              "",
+              "House"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "y": {
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 10000
+          },
+          "z": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "action_type",
+          "unit_type",
+          "count",
+          "actor_ids",
+          "target_id",
+          "building_type",
+          "x",
+          "y",
+          "z",
+          "reason"
+        ]
+      }
+    }
+  },
+  "required": [
+    "plan_id",
+    "snapshot_version",
+    "summary",
+    "confidence",
+    "reason",
+    "estimated_cost",
+    "evidence",
+    "source_ids",
+    "actions"
+  ]
+}

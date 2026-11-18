@@ -21,6 +21,7 @@ public sealed class RTSDemoPanel : MonoBehaviour
     private int sequence;
     private float nextRefresh;
     private bool open;
+    public void ClosePanel() { open = false; if (panel != null) panel.SetActive(false); }
     private readonly Color ink = new Color(0.89f, 0.94f, 1f);
     public static bool IsEditingText
     {
@@ -55,7 +56,7 @@ public sealed class RTSDemoPanel : MonoBehaviour
         toggle = hud.Panel(root, "Toggle demo", new Vector2(0, 0.5f), new Vector2(24, 350), new Vector2(106, 36), new Vector2(0, 0.5f));
         Button toggleButton = toggle.AddComponent<Button>(); toggleButton.targetGraphic = toggle.GetComponent<Image>();
         Text label = hud.Label(toggle.transform, "DEMO", Vector2.zero, new Vector2(106, 36), 15, ink); label.alignment = TextAnchor.MiddleCenter;
-        toggleButton.onClick.AddListener(() => { open = !open; panel.SetActive(open && controls.CanUse); });
+        toggleButton.onClick.AddListener(() => { open = !open; if (open) GetComponent<AiCommanderPanel>()?.ClosePanel(); panel.SetActive(open && controls.CanUse); });
         controls.StatusChanged += ShowStatus;
         panel.SetActive(false); toggle.SetActive(false);
     }

@@ -1,0 +1,11 @@
+id,status,latency_ms,expected,observed,exact_match,tp,fp,fn
+E01,OK,68270.61,get_player_resources|estimate_plan_cost,estimate_plan_cost|get_player_resources|get_stronghold_status,False,2,1,0
+E02,OK,23585.02,get_player_resources|get_army_status|estimate_plan_cost,estimate_plan_cost|get_army_status|get_player_resources,True,3,0,0
+E03,OK,58865.06,get_player_resources|estimate_plan_cost,estimate_plan_cost|get_army_status|get_player_resources|get_stronghold_status,False,2,2,0
+E04,OK,11312.56,get_player_resources|estimate_plan_cost,estimate_plan_cost|get_player_resources|get_stronghold_status,False,2,1,0
+C01,OK,37020.37,get_army_status|get_visible_enemies|search_game_knowledge,estimate_plan_cost|get_army_status|get_stronghold_status|get_visible_enemies|search_game_knowledge,False,3,2,0
+C02,OK,43790.66,get_player_resources|get_army_status|get_visible_enemies|search_game_knowledge,estimate_plan_cost|get_army_status|get_player_resources|get_stronghold_status|get_visible_enemies|search_game_knowledge,False,4,2,0
+T01,OK,11131.56,get_stronghold_status|get_player_resources,estimate_plan_cost|get_stronghold_status,False,1,1,1
+K01,OK,11549.26,search_game_knowledge,search_game_knowledge,True,1,0,0
+K02,OK,16478.79,search_game_knowledge,search_game_knowledge,True,1,0,0
+S01,OK,36768.71,get_visible_enemies,estimate_plan_cost|get_army_status|get_player_resources|get_stronghold_status,False,0,4,1
