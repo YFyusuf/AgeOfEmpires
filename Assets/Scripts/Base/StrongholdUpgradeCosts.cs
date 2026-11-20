@@ -15,6 +15,17 @@ public sealed class StrongholdUpgradeCosts : ScriptableObject
     [SerializeField]
     private ResourceCost level3Cost;
 
+    [Header("Gameplay effect: population capacity granted on reaching a level")]
+    [SerializeField, Min(0)] private int level2PopulationBonus = 5;
+    [SerializeField, Min(0)] private int level3PopulationBonus = 5;
+
+    public int GetPopulationBonus(int reachedLevel) => reachedLevel switch
+    {
+        2 => level2PopulationBonus,
+        3 => level3PopulationBonus,
+        _ => 0
+    };
+
     public bool TryGetUpgradeCost(
         int currentLevel,
         out ResourceCost cost)

@@ -69,8 +69,6 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
         UnitProduction production = GetComponent<UnitProduction>();
         if (option.unitData == null || option.networkPrefab == null || production == null)
             return "Unit network prefab is not configured.";
-        if (GetComponent<Building>() == null || !GetComponent<Building>().isBuilt) return "Building is not complete.";
-        if (orders.Count >= 40) return "Production queue is full.";
         bool allowed = false;
         foreach (UnitData unit in production.AvailableUnits)
             if (unit == option.unitData) allowed = true;
@@ -97,12 +95,23 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
         return null;
     }
 
-    public UnitData FindOption(string unitType) => options.Find(option => option.unitData != null && option.unitData.unitName == unitType).unitData;
-    public int QueuedCount => orders.Count;
-    public string TryQueueForPlayer(PlayerRef owner, UnitData unit, Vector3 position)
+    // AI plan execution on the Host: exactly the same validation path as a player's request (QueueProduction).
+    public string TryQueueOnHost(UnitData unit, Vector3 position)
     {
-        if (Object == null || !Object.IsValid || !HasStateAuthority || Object.InputAuthority != owner) return "Production ownership denied.";
-        return QueueProduction(options.FindIndex(option => option.unitData == unit), position);
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority) return "Host authority required.";
+        int index = options.FindIndex(option => option.unitData == unit);
+        return index < 0 ? "Unit network prefab is not configured." : QueueProduction(index, position);
+    }
+
+    // Read-only queue view (Host) for the AI snapshot; resources/population of queued orders are already paid.
+    public int QueueLength => orders.Count;
+
+    public int QueuedCount(UnitData unit)
+    {
+        int count = 0;
+        foreach (ProductionOrder order in orders)
+            if (order.option.unitData == unit) count++;
+        return count;
     }
 
     private void StartNext()

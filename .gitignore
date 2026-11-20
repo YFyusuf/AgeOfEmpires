@@ -32,12 +32,25 @@ sysinfo.txt
 # TextMesh Pro sample assets
 /Assets/TextMesh Pro/Examples & Extras/
 
-# Local AI environment, credentials, and transient traces
-/ai/.venv/
-/ai/.local/
-/ai/rag/index/
+# Python
 __pycache__/
-*.pyc
-/.ai-work/
+*.py[cod]
+.venv*/
+.pytest_cache/
+*.egg-info/
 
-/ai/agent/runtime.py.bak
+# Secrets / local config
+.env
+.env.*
+!.env.example
+*.key
+**/gateway-token.txt
+
+# AI runtime artefacts (reproducible or local-only)
+ai/.local/
+ai/**/index/
+ai/logs/
+ai/commander/logs/
+
+# Legacy local AI work (kept on disk, never committed)
+.ai-work/

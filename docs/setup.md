@@ -1,39 +1,53 @@
-# Windows setup and operation
+# Setup
 
-Run commands from the repository root. Use Python 3.12 (the tested version). Ollama already contains qwen2.5:7b (~4.7 GB); do not download another model.
+## Prerequisites
+| Component | Version |
+|---|---|
+| Windows 10/11, NVIDIA GPU recommended (tested: RTX 5070 Laptop, 8 GB) | |
+| Unity | 6000.6.0f1 (Photon Fusion 2.1.4 is inside the project) |
+| Ollama | ≥ 0.40 (tested 0.40.16) with model `qwen2.5:7b` (≈4.7 GB) |
+| Python | ≥ 3.11 (tested 3.14.5) |
 
-```powershell
-ollama list
-Invoke-RestMethod http://127.0.0.1:11434/api/version
-# If Ollama is stopped, launch the installed Ollama app, or run: ollama serve
-python -m venv ai/.venv
-& ai/.venv/Scripts/python.exe -m pip install -r ai/requirements.txt
-& ai/.venv/Scripts/python.exe -m ai.rag.export_project
-& ai/.venv/Scripts/python.exe -m ai.rag.build_index
-./ai/start.ps1
+## 1. AI service
+```bat
+ollama pull qwen2.5:7b          :: once
+ai\commander\start_commander.bat
 ```
+The script creates `ai\commander\.venv` on first run (`pip install -e .[dev]`), rebuilds the RAG index,
+warms the model (`keep_alive 30m`) and serves `http://127.0.0.1:8770` (gateway + MCP at `/mcp`).
+On start it writes a random key to `%LOCALAPPDATA%\AgeOfEmpires\commander.key`; the Unity Host reads the
+same file, so nothing secret is stored in the repository. Restarting the service creates a new key
+(Unity reads it on every request, no restart needed).
 
-On this machine the existing tested interpreter is:
-`C:\Users\yusuf\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe`.
-If `python` resolves to an inaccessible Windows Store alias, pass that actual interpreter to `ai/start.ps1 -Python 'absolute-path'`, or use it for the venv command. The project venv was already prepared during implementation.
+Configuration via environment variables (see `ai/commander/.env.example`): `COMMANDER_PORT`,
+`OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_NUM_CTX` (4096), `OLLAMA_KEEP_ALIVE`, `COMMANDER_MAX_AGENT_STEPS`.
+Unity can point to another address with the `COMMANDER_URL` environment variable.
 
-`start.ps1` creates a random private `ai/.local/gateway-token.txt` if absent, indexes knowledge, starts the gateway on **127.0.0.1:8765**, and owns its MCP child processes. A separate always-running MCP service is unnecessary; it starts per request. Press Ctrl+C in the gateway terminal to stop it. No public port, firewall change or Client-side Python/Ollama installation is required. Dependency packages are isolated under `ai/.venv`; deleting that folder reverses their installation. Transitive versions are pinned in requirements.txt.
+## 2. Game (two instances on one PC)
+1. Open the project in Unity 6000.6 and the scene `Assets/Scenes/MainWorld.unity`.
+2. Build a Windows player (or use ParrelSync/a second editor) for the second instance.
+3. Instance A: **Host** (F9). Instance B: **Join** (F10). The match spawns when both are connected.
+4. Press **F1** (or *AI KOMUTAN*) to open the commander. Only the Host process talks to the AI service;
+   the Client's questions travel to the Host by RPC.
 
-Open `Assets/Scenes/MainWorld.unity`, Play, then Host/Join normally. Press **AI COMMANDER**, type Turkish or English, then **Ask AI / Analyze**. Read actions, reasons, cost proposal, confidence, sources and tool trace. **ASK WHY / JSON** expands the explanation/JSON; the response area scrolls. Approve submits only the plan ID to the Host; Reject consumes it without gameplay effects. Cancel stops waiting and invalidates the pending plan. Closing the window does not approve anything.
-
-No new Inspector wiring is required. Core building health/team/network components have already been saved into the four existing prefabs. `RTS > AI > Prepare Core Building Combat` is an idempotent repair/setup menu if those component additions are intentionally reverted; it does not alter existing configured health values.
-
-## EXE / two-machine setup
-
-Run Ollama and the gateway on the **Host** machine. The Client connects through Photon and only uses the AI UI. For an EXE outside the repository, set the absolute token-file location **before starting the Host EXE**:
-
-```powershell
-$env:RTS_AI_TOKEN_FILE = 'C:\Users\yusuf\AgeOfEmpires\ai\.local\gateway-token.txt'
-& 'C:\path\to\AgeOfEmpires.exe'
+## 3. Tests and tools
+```bat
+cd ai\commander
+.venv\Scripts\activate
+python -m pytest                              :: 43 tests, no Ollama needed
+python ..\..\evaluation\run_eval.py           :: real-model evaluation (writes evaluation\results.csv, summary.md, logs\)
+python ..\..\evaluation\mcp_tool_check.py     :: MCP tool evidence (evaluation\mcp_tool_check.md)
+python -m commander.catalog_export --check    :: is the catalog in sync with Unity assets?
 ```
+Unity menu: **Tools → AI Commander → Export Game Catalog** regenerates the catalog after changing unit or
+building data. C# compile check without Unity: `powershell -File tools\compile_check.ps1`.
 
-The token is never sent to other Photon players or the model. AI does not require demo mode or Development Build. `-rts-demo` remains a separate, development-only manual testing capability. Never copy credentials into Assets, a prefab, a build, a report, or Git.
-
-After initial package installation/indexing/model setup, LLM/MCP/RAG inference is local. Photon multiplayer still needs the connectivity required by the existing Photon service. An EXE build and two-machine AI test remain separate acceptance steps; do not assume they passed from Editor tests.
-
-If you see AI unavailable: check Ollama `/api/version`, gateway `/health`, local token path, then `ai/.local/logs/errors.jsonl`. Tokens are not printed. Normal play remains usable. Cold model loading and a queued second player can take longer; the UI permits cancellation and has a timeout.
+## Troubleshooting
+| Symptom | Fix |
+|---|---|
+| Panel: "AI servisine ulaşılamadı" | Start `start_commander.bat`; check `http://127.0.0.1:8770/v1/health`. |
+| Panel: "AI servis anahtarı eşleşmedi" | Service was restarted while a request was running; ask again. |
+| UnityWebRequest refuses `http://` | Player Settings → Other → *Allow downloads over HTTP* → *Always allowed* (localhost is normally exempt). |
+| Very slow answers (> 20 s) | `ollama ps` should show `100% GPU`; with two Unity instances on 8 GB VRAM the model may be partly on CPU. |
+| `game_catalog.json is out of date` test | `python -m commander.catalog_export` then `python -m commander.rag.build_index`. |
+| Gold/Food nodes do not spawn | Fusion prefab table: reimport `Assets/Photon/Fusion/Resources/NetworkProjectConfig.fusion`. |

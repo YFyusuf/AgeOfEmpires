@@ -9,7 +9,23 @@ public class UnitCombat : MonoBehaviour
     [SerializeField] private float attackRange = 2.5f;
     [SerializeField] private float attackCooldown = 1.5f;
 
+    [Header("Counter Bonus")]
+    [SerializeField] private UnitData bonusAgainst;
+    [SerializeField, Min(1f)] private float bonusDamageMultiplier = 1.25f;
+
     public float Range => attackRange;
+    public int AttackDamage => attackDamage;
+    public float AttackCooldown => attackCooldown;
+    public UnitData BonusAgainst => bonusAgainst;
+    public float BonusDamageMultiplier => bonusDamageMultiplier;
+
+    // Data-driven counter: e.g. Soldier deals +25% against units whose UnitData is Archer.
+    public int DamageAgainst(UnitHealth target)
+    {
+        UnitSelection selection = target != null ? target.GetComponent<UnitSelection>() : null;
+        bool bonus = bonusAgainst != null && selection != null && selection.Data == bonusAgainst;
+        return bonus ? Mathf.RoundToInt(attackDamage * bonusDamageMultiplier) : attackDamage;
+    }
     private NetworkObject networkObject;
     private float nextAttackTime;
     private UnitTeam myTeam;
@@ -52,7 +68,7 @@ public class UnitCombat : MonoBehaviour
         if (!myTeam.IsEnemy(targetTeam) || !RTSFogOfWar.CanSee(gameObject, target.gameObject))
             return;
 
-        float distance = target.CombatDistance(transform.position);
+        float distance = CombatGeometry.DistanceTo(transform.position, target);
 
         if (distance > attackRange)
             return;
@@ -65,14 +81,13 @@ public class UnitCombat : MonoBehaviour
             swordAnimation.PlayAttack();
 
         GetComponent<NetworkUnitState>()?.PlayMelee();
-        target.TakeDamage(CounterDamage(attackDamage, GetComponent<UnitSelection>()?.Data?.unitName, target.GetComponent<UnitSelection>()?.Data?.unitName));
+        int damage = DamageAgainst(target);
+        target.TakeDamage(damage);
 
         nextAttackTime = Time.time + attackCooldown;
 
         Debug.Log(
-            $"{gameObject.name} kılıçla saldırdı! Hasar: {attackDamage}"
+            $"{gameObject.name} kılıçla saldırdı! Hasar: {damage}"
         );
     }
-    public static int CounterDamage(int damage, string attacker, string defender) =>
-        attacker == "Soldier" && defender == "Archer" ? (int)System.Math.Min(int.MaxValue, (long)damage * 125 / 100) : damage;
 }

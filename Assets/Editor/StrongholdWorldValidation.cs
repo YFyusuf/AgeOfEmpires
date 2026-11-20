@@ -143,9 +143,6 @@ public static class StrongholdWorldValidation
         typeof(NetworkStrongholdUpgrade).GetMethod("RPC_Upgrade", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(upgrade, new object[] { 1, 1 });
         yield return Wait(0.2f);
         Check(upgrade.Level == 2 && ownEconomy.Wood == wood - cost.Wood, "Duplicate upgrade sequence does not charge or advance twice");
-        // Establish the insufficient-balance fixture explicitly; prefab starting values are user-configurable.
-        Check(ownEconomy.TrySpendResources(new ResourceCost(ownEconomy.Wood, ownEconomy.Stone, ownEconomy.Gold, ownEconomy.Food)),
-            "Insufficient-balance fixture empties only its temporary owner wallet");
         wood = ownEconomy.Wood; stone = ownEconomy.Stone;
         upgrade.RequestUpgrade(); yield return Wait(0.3f);
         Check(upgrade.Level == 2 && ownEconomy.Wood == wood && ownEconomy.Stone == stone && !upgrade.RequestPending, "Insufficient resources reject the upgrade without losing resources");

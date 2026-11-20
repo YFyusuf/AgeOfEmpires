@@ -1,7 +1,0 @@
-id,status,latency_ms,expected,observed,exact_match,tp,fp,fn
-E01,HTTP_422,44815.36,get_player_resources|estimate_plan_cost,,False,0,0,2
-E02,HTTP_422,10166.58,get_player_resources|get_army_status|estimate_plan_cost,,False,0,0,3
-E03,OK,7265.41,get_player_resources|estimate_plan_cost,estimate_plan_cost|get_player_resources|get_stronghold_status,False,2,1,0
-E04,HTTP_422,6446.4,get_player_resources|estimate_plan_cost,,False,0,0,2
-C01,HTTP_422,13604.16,get_army_status|get_visible_enemies|search_game_knowledge,,False,0,0,3
-C02,ReadError,2971.56,get_player_resources|get_army_status|get_visible_enemies|search_game_knowledge,,False,0,0,4

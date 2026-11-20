@@ -70,7 +70,9 @@ public class AutoAttack : MonoBehaviour
 
         foreach (UnitHealth unit in units)
         {
-            if (unit == null || unit.CurrentHealth <= 0 || unit.gameObject == gameObject)
+            // Only a GameObject's primary health component counts (guards against stray duplicates).
+            if (unit == null || unit.CurrentHealth <= 0 || unit.gameObject == gameObject ||
+                unit.GetComponent<UnitHealth>() != unit || unit.IsStructure) // buildings only on explicit orders
                 continue;
 
             UnitTeam otherTeam = unit.GetComponent<UnitTeam>();

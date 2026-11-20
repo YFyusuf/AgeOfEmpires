@@ -15,6 +15,6 @@ MonoBehaviour:
   unitName: Archer
   displayName: 
   unitPrefab: {fileID: 6186319031399895889, guid: 27f7071fa7ce7ab4396bdc29796ff209, type: 3}
-  costType: 0
+  costType: 2
   costAmount: 75
   productionTime: 2

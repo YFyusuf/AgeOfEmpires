@@ -1,0 +1,20 @@
+[
+  {"query": "archer counter", "relevant": ["rule_combat_counters", "unit_soldier", "unit_archer"]},
+  {"query": "Iron counter for archers soldier bonus damage", "relevant": ["rule_combat_counters", "unit_soldier"]},
+  {"query": "population capacity full", "relevant": ["rule_population"]},
+  {"query": "house cost build time", "relevant": ["building_house", "rule_house_construction"]},
+  {"query": "stronghold upgrade cost level 2", "relevant": ["tech_stronghold_level_2", "rule_stronghold_progression"]},
+  {"query": "stronghold level 3 effect", "relevant": ["tech_stronghold_level_3", "rule_stronghold_progression"]},
+  {"query": "win condition defeat", "relevant": ["rule_win_condition"]},
+  {"query": "fog of war visibility hidden enemy", "relevant": ["rule_fog_of_war"]},
+  {"query": "gather gold food resources", "relevant": ["rule_resources_gathering", "unit_worker"]},
+  {"query": "production queue barracks", "relevant": ["rule_production_queue", "building_barracks"]},
+  {"query": "patrol soldiers stronghold defense", "relevant": ["rule_auto_patrol"]},
+  {"query": "okçulara karşı hangi birim iyi", "relevant": ["rule_combat_counters", "unit_soldier", "unit_archer"]},
+  {"query": "nüfus doldu ne yapmalıyım", "relevant": ["rule_population", "building_house"]},
+  {"query": "ev yapmak kaç odun", "relevant": ["building_house", "rule_house_construction"]},
+  {"query": "kale yükseltmesi ne işe yarar", "relevant": ["rule_stronghold_progression", "tech_stronghold_level_2", "tech_stronghold_level_3"]},
+  {"query": "oyunu nasıl kazanırım", "relevant": ["rule_win_condition"]},
+  {"query": "kışlada hangi askerler üretilir", "relevant": ["building_barracks", "rule_production_queue"]},
+  {"query": "altın nasıl toplanır", "relevant": ["rule_resources_gathering", "unit_worker"]}
+]

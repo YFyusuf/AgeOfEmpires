@@ -8,6 +8,7 @@ public class Building : MonoBehaviour
     [Header("Building Settings")]
     public string buildingName;
     public bool grantsPopulationCapacity = false;
+    [Min(0)] public int populationCapacityBonus = 5;
     public ResourceType costType = ResourceType.Wood;
     public int buildCost = 100;
     public float buildTime = 10f;
@@ -133,6 +134,16 @@ public class Building : MonoBehaviour
             if (visual != null) visual.enabled = true;
     }
 
+    // Host-side: a destroyed House takes its population capacity with it.
+    public void HandleDestroyed()
+    {
+        if (!populationCapacityGranted) return;
+        NetworkObject networkObject = GetComponent<NetworkObject>();
+        if (networkObject != null && networkObject.IsValid)
+            NetworkPlayerEconomy.Find(networkObject.Runner, networkObject.InputAuthority)?.DecreasePopulationCapacity(populationCapacityBonus);
+        populationCapacityGranted = false;
+    }
+
     public void CompleteConstruction()
     {
         NetworkObject networkObject = GetComponent<NetworkObject>();
@@ -156,7 +167,7 @@ public class Building : MonoBehaviour
                 NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(networkObject.Runner, networkObject.InputAuthority);
                 if (economy != null)
                 {
-                    economy.IncreasePopulationCapacity(5);
+                    economy.IncreasePopulationCapacity(populationCapacityBonus);
                     populationCapacityGranted = true;
                 }
             }

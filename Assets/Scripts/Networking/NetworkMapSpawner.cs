@@ -17,6 +17,12 @@ public sealed class NetworkMapSpawner : MonoBehaviour
     [SerializeField] private NetworkObject networkTreePrefab;
     [SerializeField] private NetworkObject networkRockPrefab;
 
+    [Header("Gold & Food (optional variants of rock/tree placements)")]
+    [SerializeField] private NetworkObject networkGoldPrefab;
+    [SerializeField] private NetworkObject networkFoodPrefab;
+    [SerializeField, Range(0f, 1f)] private float goldShareOfRocks = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float foodShareOfTrees = 0.2f;
+
     [Header("Performance")]
     [SerializeField, Min(1)]
     private int spawnsPerFrame = 10;
@@ -184,7 +190,7 @@ public sealed class NetworkMapSpawner : MonoBehaviour
                 (float)random.NextDouble() * 360f;
 
             if (TryAddPlacement(
-                networkTreePrefab,
+                PickVariant(random, networkTreePrefab, networkFoodPrefab, foodShareOfTrees),
                 position,
                 rotationY,
                 treeSpawner.minDistance))
@@ -233,7 +239,7 @@ public sealed class NetworkMapSpawner : MonoBehaviour
                 (float)random.NextDouble() * 360f;
 
             if (TryAddPlacement(
-                networkRockPrefab,
+                PickVariant(random, networkRockPrefab, networkGoldPrefab, goldShareOfRocks),
                 position,
                 rotationY,
                 rockSpawner.minDistance))
@@ -248,6 +254,12 @@ public sealed class NetworkMapSpawner : MonoBehaviour
                 $"Only {placed}/{count} rocks could be placed."
             );
         }
+    }
+
+    // Gold/Food reuse the rock/tree placement rules; a missing variant keeps the original resource.
+    private static NetworkObject PickVariant(System.Random random, NetworkObject primary, NetworkObject variant, float share)
+    {
+        return variant != null && random.NextDouble() < share ? variant : primary;
     }
 
     private bool TryAddPlacement(

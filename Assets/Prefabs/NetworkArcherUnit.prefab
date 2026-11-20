@@ -736,7 +736,6 @@ GameObject:
   - component: {fileID: 2274093487617184743}
   - component: {fileID: 9220313279186779463}
   - component: {fileID: 2146036870864897500}
-  - component: {fileID: 2627925339055227233}
   - component: {fileID: 8447710657867104907}
   - component: {fileID: 4128715011241218988}
   - component: {fileID: 1157631427302573109}
@@ -794,7 +793,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 3.6
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -866,7 +865,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  maxHealth: 100
+  maxHealth: 80
 --- !u!114 &6159134088194083807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -942,19 +941,6 @@ MonoBehaviour:
   upperArm: {fileID: 6599543519914225000}
   raiseAngle: 45
   raiseSpeed: 5
---- !u!114 &2627925339055227233
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4878115305523853034}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  maxHealth: 100
 --- !u!114 &8447710657867104907
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -22,3 +22,5 @@ MonoBehaviour:
     stone: 300
     gold: 0
     food: 0
+  level2PopulationBonus: 5
+  level3PopulationBonus: 5

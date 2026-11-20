@@ -52,7 +52,8 @@ public sealed class NetworkStrongholdUpgrade : NetworkBehaviour
         string error = TryUpgradeOnHost(expectedLevel);
         RPC_Result(error ?? "");
     }
-    private string TryUpgradeOnHost(int expectedLevel)
+    // Also used by approved AI plans on the Host (same checks as the player's upgrade RPC).
+    public string TryUpgradeOnHost(int expectedLevel)
     {
         if (!HasStateAuthority || Level != expectedLevel) return "Stronghold level changed. Try again.";
         if (Level >= controller.MaxLevel) return "Maximum Stronghold level reached.";
@@ -66,6 +67,8 @@ public sealed class NetworkStrongholdUpgrade : NetworkBehaviour
             if (!controller.ApplyReplicatedLevel(previous + 1)) throw new System.InvalidOperationException("Stronghold expansion failed.");
             Level = previous + 1;
             appliedLevel = Level;
+            // Gameplay effect of the progression mechanic (data-driven, see StrongholdUpgradeCosts).
+            economy.IncreasePopulationCapacity(controller.GetPopulationBonusForLevel(Level));
             return null;
         }
         catch (System.Exception exception)
@@ -79,11 +82,6 @@ public sealed class NetworkStrongholdUpgrade : NetworkBehaviour
             Debug.LogException(exception, this);
             return "Upgrade failed. Resources refunded.";
         }
-    }
-    public string TryUpgradeForPlayer(PlayerRef owner, int expectedLevel)
-    {
-        if (Object == null || !Object.IsValid || !HasStateAuthority || Object.InputAuthority != owner) return "Upgrade ownership denied.";
-        return TryUpgradeOnHost(expectedLevel);
     }
     [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
     private void RPC_Result(string error)

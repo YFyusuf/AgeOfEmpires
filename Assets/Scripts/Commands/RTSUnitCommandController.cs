@@ -74,6 +74,12 @@ public class RTSUnitCommandController : MonoBehaviour
             TerrainCollider terrain = Terrain.activeTerrain != null ? Terrain.activeTerrain.GetComponent<TerrainCollider>() : null;
             if (terrain == null || !terrain.Raycast(ray, out hit, 1000f)) return;
         }
+        // Own buildings now have health too: right-clicking one is a move, never an attack order.
+        if (target != null && target.IsStructure)
+        {
+            Fusion.NetworkObject owner = target.GetComponent<Fusion.NetworkObject>();
+            if (owner == null || (owner.IsValid && owner.HasInputAuthority)) target = null;
+        }
         if (resource != null || target != null)
         {
             ExecuteInteractionCommands(

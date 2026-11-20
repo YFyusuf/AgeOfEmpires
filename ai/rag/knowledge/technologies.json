@@ -1,7 +1,0 @@
-[
-  {
-    "source_id": "progression_stronghold_v1",
-    "origin": "Assets/Data/StrongholdUpgradeCosts.asset",
-    "text": "Stronghold upgrade cost maliyet yukselme progression: Levels 1–3 expand base boundaries, fence layout and sight. No separate research technologies exist. Actual serialized costs:   level2Cost:\n    wood: 200\n    stone: 150\n    gold: 0\n    food: 0\n  level3Cost:\n    wood: 400\n    stone: 300\n    gold: 0\n    food: 0\n"
-  }
-]

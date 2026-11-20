@@ -1,0 +1,16 @@
+[
+  {
+    "id": "tech_stronghold_level_2",
+    "type": "technology",
+    "name": "Stronghold Level 2",
+    "aliases_tr": "kale seviye 2, yükseltme, gelişim, teknoloji, araştırma",
+    "text": "Stronghold Level 2 is a Stronghold upgrade (technology/progression) from level 1 to 2. Prerequisite: Stronghold at level 1. Cost: 200 wood, 150 stone. Effect: +5 population capacity, base area x1.5 of level 1, larger Stronghold vision and patrol area. Applied instantly."
+  },
+  {
+    "id": "tech_stronghold_level_3",
+    "type": "technology",
+    "name": "Stronghold Level 3",
+    "aliases_tr": "kale seviye 3, yükseltme, gelişim, teknoloji, araştırma",
+    "text": "Stronghold Level 3 is a Stronghold upgrade (technology/progression) from level 2 to 3. Prerequisite: Stronghold at level 2. Cost: 400 wood, 300 stone. Effect: +5 population capacity, base area x2.25 of level 1, larger Stronghold vision and patrol area. Applied instantly."
+  }
+]

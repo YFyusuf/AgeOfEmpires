@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rule_population",
+    "type": "rule",
+    "name": "Population and capacity",
+    "aliases_tr": "nüfus, nufus, kapasite, nüfus sınırı, ev, yer, nüfus dolu",
+    "text": "Every unit uses 1 population slot. A unit cannot be queued when used population equals the population capacity. A completed House adds 5 capacity. Reaching Stronghold level 2 adds 5 and level 3 adds 5. The population slot and the resources are reserved when a unit is added to a production queue, not when it appears. A dead unit frees its slot."
+  },
+  {
+    "id": "rule_production_queue",
+    "type": "rule",
+    "name": "Unit production and queues",
+    "aliases_tr": "üretim, kuyruk, birim üret, eğit, asker üret, yetiştir, sıra",
+    "text": "The Town Center trains Workers and Builders. The Barracks trains Soldiers and Archers. Each production building trains one unit at a time from its own queue and there is no queue length limit. Cost and population are charged when the order is queued. If the unit cannot spawn, or the building is destroyed, the remaining orders are refunded. A Worker takes 1.5 s and the other units 2 s to produce."
+  },
+  {
+    "id": "rule_resources_gathering",
+    "type": "rule",
+    "name": "Resources and gathering",
+    "aliases_tr": "kaynak, odun, taş, altın, yiyecek, toplama, ekonomi, işçi topla",
+    "text": "There are four resources: wood, stone, gold and food. Workers gather wood from trees, stone from rocks, gold from gold rocks and food from fruit trees. A Worker collects 10 units every 1.5 s. Each node holds 100 units and disappears when empty. Gathered resources are added to the player's stockpile immediately (there is no drop-off trip; a deliberate simplification). Each player starts with 2000 of every resource."
+  },
+  {
+    "id": "rule_fog_of_war",
+    "type": "rule",
+    "name": "Fog of war and visibility",
+    "aliases_tr": "sis, görüş, görünürlük, keşif, düşman nerede, gizli, savaş sisi",
+    "text": "A player only sees the area around their own units and buildings. Enemy units, buildings and resources outside that area are hidden. The AI commander receives only what the player can currently see, so it cannot report hidden enemy positions or the enemy economy. Production spawn points and House locations must be in visible areas. Scouting with units reveals more of the map."
+  },
+  {
+    "id": "rule_combat_counters",
+    "type": "rule",
+    "name": "Combat and unit counters",
+    "aliases_tr": "savaş, saldırı, karşıtlık, güçlü, zayıf, okçuya karşı, askere karşı, hasar",
+    "text": "Soldiers fight in melee and Archers shoot from range. A Soldier deals x1.25 damage against Archers, so Soldiers counter Archers. Archers have a longer attack range (10) than Soldiers (2.5) and can damage them before they close in. Workers and Builders cannot attack. Units automatically attack visible enemy units that come close."
+  },
+  {
+    "id": "rule_stronghold_progression",
+    "type": "rule",
+    "name": "Stronghold upgrades (progression)",
+    "aliases_tr": "kale yükseltme, seviye atlama, gelişim, teknoloji, araştırma, yükselt, çağ",
+    "text": "The Stronghold is the progression building and can reach level 3. Upgrades are instant once paid. Each level grows the base area by x1.5, increases the Stronghold's vision and grants extra population capacity. Level 2 costs 200 wood and 150 stone; level 3 costs 400 wood and 300 stone."
+  },
+  {
+    "id": "rule_house_construction",
+    "type": "rule",
+    "name": "Building Houses",
+    "aliases_tr": "ev yap, ev inşa, inşaat, yapı, inşaatçı, bina kur",
+    "text": "Builders construct Houses. A House costs 100 wood and takes 10 s once the Builder reaches the site. The site must be visible and within 40 units of the Builder. A Builder works on one House at a time."
+  },
+  {
+    "id": "rule_auto_patrol",
+    "type": "rule",
+    "name": "Automatic Stronghold patrol",
+    "aliases_tr": "devriye, nöbet, savunma, otomatik devriye, kale savunması",
+    "text": "When a player has at least 10 Soldiers, a fraction (0.25) of them automatically patrols the Stronghold area and engages visible enemies nearby. A manual order takes a Soldier out of the patrol."
+  },
+  {
+    "id": "rule_win_condition",
+    "type": "rule",
+    "name": "Victory and defeat (win / lose condition)",
+    "aliases_tr": "kazanma, kazanmak, kaybetme, kaybetmek, oyun sonu, yenilgi, zafer, maç sonu",
+    "text": "Buildings have health and can be attacked. A player is defeated when their Stronghold, Town Center and Barracks are all destroyed; the other player wins. Destroyed production buildings refund their remaining queue. Destroyed Houses remove their population capacity."
+  }
+]

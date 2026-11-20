@@ -1,17 +1,60 @@
-# AgeOfEmpires — CSE-377 Agentic Multiplayer RTS
+# AgeOfEmpires — Agentic Multiplayer RTS (CSE-377)
 
-Unity 6000.6.0f1 / Photon Fusion 2.1.4. Open `Assets/Scenes/MainWorld.unity`; use the existing Host/Join controls.
+Two-player, Age-of-Empires-inspired RTS built with **Unity 6 + Photon Fusion 2 (Host Mode)**, extended
+with a runtime **AI Strategic Commander**: a local LLM (Ollama `qwen2.5:7b`) that inspects the game
+through a **custom MCP server**, retrieves game rules through **RAG**, proposes **schema-validated
+ActionPlans**, and executes nothing without the player's **approval** and the Host's
+**GameActionValidator**.
 
-The optional runtime AI Commander uses the Host's safe visibility-filtered state, a local Python gateway, the official MCP SDK, Ollama `qwen2.5:7b`, SQLite FTS5 RAG, structured plans and explicit player approval. It never uses the manual demo economy/spawn APIs.
+## Game
+- Resources: wood, stone, gold, food (trees, rocks, gold rocks, fruit trees; Workers gather).
+- Units: Worker (gather), Builder (Houses), Soldier (melee, +25% vs Archer), Archer (ranged, costs Gold).
+- Buildings: Stronghold (3 levels: bigger base, vision, +5 population each), Town Center, Barracks, House (+5 population).
+- Selection, formation moves, attacks on units and buildings, health/death, fog of war.
+- Win/lose: a player whose Stronghold, Town Center and Barracks are all destroyed loses.
 
-- [AI setup and EXE instructions](docs/setup.md)
-- [Architecture and action semantics](docs/architecture.md)
-- [Requirements matrix with PDF pages](docs/REQUIREMENTS_MATRIX.md)
-- [Security boundaries](docs/security.md)
-- [Tests and eight-minute demo](docs/testing.md)
-- [Detailed implementation report](AI_INTEGRATION_REPORT.md)
-- [Manual army/demo controls](ARMY_DEMO_PANEL.md)
+## AI Strategic Commander (F1 in game)
+- Ask in Turkish or English: "Kaç askerim var?", "Nasıl gelişmeliyim?", "Okçulara karşı ne iyi?".
+- The model chooses MCP tools (4 live-state, 1 RAG, 1 cost, 1 proposal); simple questions use one tool.
+- Plans show cost, reasons, confidence and evidence with **[Onayla] [Reddet] [Neden?]**.
+- Approval → Host re-validates against the current state → same code path as normal player actions.
 
-Python dependencies are pinned under `ai/requirements.txt`, isolated in `ai/.venv`. Local credentials, transient snapshots and model/server logs stay in ignored `ai/.local`. No model binary belongs in Git. Rebuild the knowledge index after changing unit/building/rule data. Normal RTS gameplay works without the AI services.
+## Quick start
+1. `ollama pull qwen2.5:7b` (once) — Ollama must be running.
+2. `ai\commander\start_commander.bat` (creates the venv on first run, warms the model, serves 127.0.0.1:8770).
+3. Open the project in Unity 6000.6, play `MainWorld`, press **Host** (F9) in one instance and **Join** (F10) in another.
 
-Editor validation menus are under `RTS > Validation`. Local Fusion Single tests do not replace a two-instance Host/Client acceptance run. Final Windows build, team paper/slides and the students' own commits remain delivery tasks documented in the report.
+Details: [docs/setup.md](docs/setup.md).
+
+## Documentation
+| Topic | File |
+|---|---|
+| Setup & troubleshooting | [docs/setup.md](docs/setup.md) |
+| Architecture, authority model, data flow | [docs/architecture.md](docs/architecture.md) |
+| MCP tools (contracts, scopes) | [docs/tools.md](docs/tools.md) |
+| Approved design / decisions / progress | [docs/design.md](docs/design.md), [docs/decisions.md](docs/decisions.md), [docs/progress.md](docs/progress.md) |
+| Evaluation results | [evaluation/summary.md](evaluation/summary.md), [evaluation/results.csv](evaluation/results.csv) |
+| Security tests | [evaluation/security-tests.md](evaluation/security-tests.md) |
+| MCP tool evidence | [evaluation/mcp_tool_check.md](evaluation/mcp_tool_check.md) |
+| Demo checklist (9 scenarios) | [docs/demo_checklist.md](docs/demo_checklist.md) |
+| Oral defence notes (TR) | [docs/defense-notes.md](docs/defense-notes.md) |
+| Report material list | [docs/report-materials.md](docs/report-materials.md) |
+| Manual Unity checks | [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) |
+
+## Repository layout
+```
+Assets/Scripts/            Unity gameplay (Base, BuildingS, Combat, Commands, Networking, Units, UI, …)
+Assets/Scripts/AI/         AI integration: snapshot, VisibilityService, bridge, validator, executor, panel
+ai/commander/              Python service: MCP server, agent, LLM adapter, RAG, planning (see its README)
+evaluation/                prompts.jsonl, run_eval.py, results.csv, summary.md, security-tests.md, logs/
+docs/                      architecture, setup, tools, demo checklist, defence notes
+tools/compile_check.ps1    compile all scripts with dotnet (no Unity needed)
+```
+Legacy folders `ai/agent`, `ai/rag`, `ai/.venv`, `.ai-work/` are leftovers of a removed prototype; they are
+ignored by Git and not used by the new system.
+
+## Dependencies
+Unity 6000.6.0f1, Photon Fusion 2.1.4, Input System, TextMeshPro, URP (in the Unity project).
+Python ≥ 3.11: `mcp==2.3.0`, `pydantic==2.14.4`, `httpx==0.28.1`, `pytest==9.2.0` (dev) — pinned in
+`ai/commander/pyproject.toml`. Ollama ≥ 0.40 with `qwen2.5:7b`. No API keys; the Unity↔service key is
+generated at start-up outside the repository.

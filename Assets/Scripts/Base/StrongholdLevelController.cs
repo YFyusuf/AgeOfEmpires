@@ -62,6 +62,9 @@ public sealed class StrongholdLevelController : MonoBehaviour
 
     public event Action<int> OnLevelChanged;
 
+    public int GetPopulationBonusForLevel(int reachedLevel) =>
+        upgradeCosts != null ? upgradeCosts.GetPopulationBonus(reachedLevel) : 0;
+
     public bool TryGetNextUpgradeCost(out ResourceCost cost)
     {
         cost = default;
@@ -141,6 +144,7 @@ public sealed class StrongholdLevelController : MonoBehaviour
         }
 
         currentLevel = nextLevel;
+        resourceManager.IncreasePopulationCapacity(GetPopulationBonusForLevel(currentLevel));
 
         OnLevelChanged?.Invoke(currentLevel);
 

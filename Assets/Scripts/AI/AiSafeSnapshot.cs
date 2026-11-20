@@ -1,85 +1,46 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using Fusion;
-using UnityEngine;
 
-[Serializable] public sealed class AiResources
+// Fog-of-war-filtered game state for ONE player, sent to the AI gateway (JsonUtility).
+// Field names match ai/commander/commander/domain/snapshot.py exactly; the gateway rejects
+// any extra field, so hidden data cannot be added here by accident.
+[Serializable]
+public sealed class AiSafeSnapshot
 {
-    public int wood, stone, gold, food, population, population_capacity;
-    public AiResources(NetworkPlayerEconomy e) {wood=e.Wood;stone=e.Stone;gold=e.Gold;food=e.Food;population=e.Population;population_capacity=e.PopulationCapacity;}
+    public int schema_version = 1;
+    public float game_time_s;
+    public AiResources resources = new();
+    public AiPopulation population = new();
+    public AiUnitCounts units_alive = new();
+    public AiUnitCounts units_queued = new();
+    public AiWorkerActivity workers = new();
+    public AiBuilderActivity builders = new();
+    public AiOwnBuilding[] buildings = Array.Empty<AiOwnBuilding>();
+    public AiStrongholdStatus stronghold = new();
+    public AiVisibleEnemies visible_enemies = new();
 }
-[Serializable] public sealed class AiEntity
+
+[Serializable] public sealed class AiResources { public int wood, stone, gold, food; }
+[Serializable] public sealed class AiPopulation { public int used, capacity; }
+[Serializable] public sealed class AiUnitCounts { public int worker, builder, soldier, archer; }
+[Serializable] public sealed class AiWorkerActivity { public int gathering, idle; }
+[Serializable] public sealed class AiBuilderActivity { public int constructing, idle; }
+[Serializable] public sealed class AiStrongholdStatus { public int level = 1, max_level = 3; }
+
+[Serializable]
+public sealed class AiOwnBuilding
 {
-    public uint id;
-    public string type;
-    public int health;
-    public bool built;
-    public float x,y,z;
-    public AiEntity(NetworkObject obj,string kind) {id=obj.Id.Raw;type=kind;health=obj.GetComponent<UnitHealth>()?.CurrentHealth??0;built=obj.GetComponent<Building>()?.isBuilt??true;x=obj.transform.position.x;y=obj.transform.position.y;z=obj.transform.position.z;}
+    public string kind;
+    public int health, max_health;
+    public bool under_construction;
+    public int queue_length;
 }
-[Serializable] public sealed class AiCatalogEntry
+
+[Serializable]
+public sealed class AiVisibleEnemies
 {
-    public string unit_type,cost_type,trained_at;
-    public int cost_amount;
-    public float production_time;
+    public AiEnemyUnits[] units = Array.Empty<AiEnemyUnits>();
+    public AiEnemyBuilding[] buildings = Array.Empty<AiEnemyBuilding>();
 }
-[Serializable] public sealed class AiStronghold
-{
-    public int level,max_level,wood,stone,gold,food;
-    public bool max_reached;
-}
-[Serializable] public sealed class AiCounts {public int Worker,Builder,Soldier,Archer;}
-[Serializable] public sealed class AiSafeSnapshot
-{
-    public string snapshot_version;
-    public AiResources resources;
-    public AiCounts army;
-    public AiEntity[] own_units,buildings,visible_enemies;
-    public AiStronghold stronghold;
-    public AiCatalogEntry[] catalog;
-    public static AiSafeSnapshot Capture(NetworkRunner runner,PlayerRef owner)
-    {
-        if(runner==null || !runner.IsServer || !runner.ActivePlayers.Contains(owner) ||
-            RTSFogOfWar.Instance==null || !RTSFogOfWar.Instance.RefreshAuthoritativeVisibility(runner,owner))
-            throw new InvalidOperationException("Authoritative visibility is not ready.");
-        NetworkPlayerEconomy economy=NetworkPlayerEconomy.Find(runner,owner);
-        if(economy==null) throw new InvalidOperationException("Player economy is not ready.");
-        List<AiEntity> units=new(), buildings=new(), enemies=new();
-        AiStronghold stronghold=new();
-        foreach(FogEntity entity in FogEntity.Instances)
-        {
-            if(!entity.IsValid || entity.NetworkObject.Runner!=runner)continue;
-            UnitHealth health=entity.GetComponent<UnitHealth>();
-            if(health!=null && health.CurrentHealth<=0)continue;
-            if(entity.GetComponent<ResourceNode>()!=null)continue;
-            UnitSelection unit=entity.GetComponent<UnitSelection>();
-            string type=unit!=null?unit.Data?.unitName:entity.GetComponent<NetworkStrongholdUpgrade>()!=null?"Stronghold":entity.GetComponent<Building>()?.buildingName;
-            if(string.IsNullOrEmpty(type))continue;
-            if(entity.Owner==owner)
-            {
-                (unit!=null?units:buildings).Add(new AiEntity(entity.NetworkObject,type));
-                StrongholdLevelController level=entity.GetComponent<StrongholdLevelController>();
-                if(level!=null)
-                {
-                    level.TryGetNextUpgradeCost(out ResourceCost cost);
-                    stronghold=new AiStronghold{level=level.CurrentLevel,max_level=level.MaxLevel,max_reached=level.CurrentLevel>=level.MaxLevel,wood=cost.Wood,stone=cost.Stone,gold=cost.Gold,food=cost.Food};
-                }
-            }
-            else if(entity.Owner!=PlayerRef.None && RTSFogOfWar.CanSee(runner,owner,entity.transform.position))
-                enemies.Add(new AiEntity(entity.NetworkObject,type));
-        }
-        NetworkMatchSpawner source=runner.GetComponent<NetworkMatchSpawner>();
-        List<AiCatalogEntry> catalog=new();
-        for(int i=0;i<4;i++)
-        {
-            UnitData data=source?.GetUnitPrefab((RTSUnitKind)i)?.GetComponent<UnitSelection>()?.Data;
-            if(data!=null)catalog.Add(new AiCatalogEntry{unit_type=data.unitName,cost_type=data.costType.ToString(),cost_amount=data.costAmount,production_time=data.productionTime,trained_at=i<2?"Town Center":"Barracks"});
-        }
-        UnitRoster roster=UnitRoster.Capture(runner,owner);
-        if(units.Count>200 || buildings.Count>80 || enemies.Count>120)throw new InvalidOperationException("AI snapshot exceeds bounded prototype limits.");
-        return new AiSafeSnapshot{snapshot_version=Guid.NewGuid().ToString("N"),resources=new AiResources(economy),
-            army=new AiCounts{Worker=roster.Workers,Builder=roster.Builders,Soldier=roster.Soldiers,Archer=roster.Archers},
-            own_units=units.ToArray(),buildings=buildings.ToArray(),visible_enemies=enemies.ToArray(),stronghold=stronghold,catalog=catalog.ToArray()};
-    }
-}
+
+[Serializable] public sealed class AiEnemyUnits { public string type; public int count; public string zone; }
+[Serializable] public sealed class AiEnemyBuilding { public string type; public string zone; public int health_pct; }

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "game_time_s": 240.0,
+  "resources": {"wood": 900, "stone": 500, "gold": 400, "food": 300},
+  "population": {"used": 15, "capacity": 15},
+  "units_alive": {"worker": 6, "builder": 2, "soldier": 4, "archer": 2},
+  "units_queued": {"worker": 0, "builder": 0, "soldier": 1, "archer": 0},
+  "workers": {"gathering": 6, "idle": 0},
+  "builders": {"constructing": 0, "idle": 2},
+  "buildings": [
+    {"kind": "stronghold", "health": 1500, "max_health": 1500, "under_construction": false, "queue_length": 0},
+    {"kind": "town_center", "health": 1000, "max_health": 1000, "under_construction": false, "queue_length": 0},
+    {"kind": "barracks", "health": 800, "max_health": 800, "under_construction": false, "queue_length": 1},
+    {"kind": "house", "health": 300, "max_health": 300, "under_construction": false, "queue_length": 0}
+  ],
+  "stronghold": {"level": 1, "max_level": 3},
+  "visible_enemies": {"units": [], "buildings": []}
+}

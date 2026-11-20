@@ -48,28 +48,31 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
     private void RPC_RequestHouse(Vector3 position)
     {
-        string error = TryHouseForPlayer(Object.InputAuthority, position);
-        if (error != null) RPC_BuildFailure(error);
+        string error = TryStartHouseOnHost(position);
+        if (!string.IsNullOrEmpty(error)) RPC_BuildFailure(error);
     }
-    public string TryHouseForPlayer(PlayerRef owner, Vector3 position)
+
+    // Host-side House placement shared by the player's RPC and approved AI plans (same checks, same path).
+    // Returns null on success, otherwise the failure reason.
+    public string TryStartHouseOnHost(Vector3 position)
     {
-        if (Object == null || !Object.IsValid || !HasStateAuthority || Object.InputAuthority != owner) return "Builder ownership denied.";
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority) return "Host authority required.";
         RTSBuildingController controller = FindFirstObjectByType<RTSBuildingController>();
         BuildingConstruction builder = GetComponent<BuildingConstruction>();
-        if (controller == null || builder == null || !NetworkSpawnPosition.IsFinite(position)) return "Builder is not ready.";
+        if (controller == null || builder == null || !NetworkSpawnPosition.IsFinite(position)) return "Invalid House request.";
         NetworkObject prefab = controller.NetworkHousePrefab;
-        if (prefab == null) { return "Network House prefab is missing."; }
+        if (prefab == null) return "Network House prefab is missing.";
         if (!RTSFogOfWar.CanSee(Runner, Object.InputAuthority, position))
-        { return "Choose a visible House location."; }
+            return "Choose a visible House location.";
         if ((position - transform.position).sqrMagnitude > 1600f ||
             !NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ||
             !NetworkSpawnPosition.IsClear(hit.position, prefab))
-        { return "Invalid House location."; }
+            return "Invalid House location.";
         Building settings = prefab.GetComponent<Building>();
         NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(Runner, Object.InputAuthority);
-        if (settings == null || economy == null) return "Economy is not ready.";
+        if (settings == null || economy == null) return "Player economy is not ready.";
         if (!economy.TrySpendResources(ResourceCost.FromSingle(settings.costType, settings.buildCost)))
-        { return "Not enough resources!"; }
+            return "Not enough resources!";
         NavMeshPath path = new NavMeshPath();
         if (!NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path) ||
             path.status != NavMeshPathStatus.PathComplete)
@@ -144,30 +147,16 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
     [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
     private void RPC_RequestAttack(NetworkId targetId)
     {
-        TryAttackForPlayer(Object.InputAuthority, targetId);
-    }
-    public bool TryAttackForPlayer(PlayerRef owner, NetworkId targetId)
-    {
-        if (Object == null || !Object.IsValid || Object.InputAuthority != owner) return false;
-        if (!Object.HasStateAuthority || !Runner.TryFindObject(targetId, out NetworkObject enemy)) return false;
+        if (!Object.HasStateAuthority || !Runner.TryFindObject(targetId, out NetworkObject enemy)) return;
         UnitHealth health = enemy.GetComponent<UnitHealth>();
         UnitTeam team = GetComponent<UnitTeam>();
         UnitCombat combat = GetComponent<UnitCombat>();
         if (health == null || health.CurrentHealth <= 0 || team == null || combat == null ||
-            !team.IsEnemy(enemy.GetComponent<UnitTeam>()) || !RTSFogOfWar.CanSee(gameObject, enemy.gameObject)) return false;
+            !team.IsEnemy(enemy.GetComponent<UnitTeam>()) || !RTSFogOfWar.CanSee(gameObject, enemy.gameObject)) return;
         ManualOrder();
         GetComponent<ResourceGathering>()?.CancelGathering();
         GetComponent<BuildingConstruction>()?.CancelConstruction();
         new AttackCommand(movement, combat, health).Execute();
-        return true;
-    }
-
-    public bool TryMoveForPlayer(PlayerRef owner, Vector3 destination)
-    {
-        if (Object == null || !Object.IsValid || !HasStateAuthority || Object.InputAuthority != owner ||
-            !NetworkSpawnPosition.IsFinite(destination) || !NavMesh.SamplePosition(destination, out _, 1.5f, NavMesh.AllAreas)) return false;
-        ApplyMove(destination);
-        return true;
     }
 
     public void RequestMove(Vector3 destination)

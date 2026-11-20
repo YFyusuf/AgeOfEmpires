@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "game_time_s": 610.0,
+  "resources": {"wood": 40, "stone": 20, "gold": 30, "food": 10},
+  "population": {"used": 18, "capacity": 25},
+  "units_alive": {"worker": 7, "builder": 1, "soldier": 6, "archer": 4},
+  "units_queued": {"worker": 0, "builder": 0, "soldier": 0, "archer": 0},
+  "workers": {"gathering": 5, "idle": 2},
+  "builders": {"constructing": 1, "idle": 0},
+  "buildings": [
+    {"kind": "stronghold", "health": 900, "max_health": 1500, "under_construction": false, "queue_length": 0},
+    {"kind": "town_center", "health": 1000, "max_health": 1000, "under_construction": false, "queue_length": 0},
+    {"kind": "barracks", "health": 350, "max_health": 800, "under_construction": false, "queue_length": 0},
+    {"kind": "house", "health": 300, "max_health": 300, "under_construction": false, "queue_length": 0},
+    {"kind": "house", "health": 300, "max_health": 300, "under_construction": true, "queue_length": 0}
+  ],
+  "stronghold": {"level": 3, "max_level": 3},
+  "visible_enemies": {
+    "units": [{"type": "soldier", "count": 5, "zone": "east_near"}],
+    "buildings": [{"type": "barracks", "zone": "east_far", "health_pct": 60}]
+  }
+}

@@ -9,36 +9,19 @@ public class UnitHealth : MonoBehaviour
 
     private int currentHealth;
     private NetworkObject networkObject;
+    private bool structure;
 
     public int MaxHealth => maxHealth;
     public int CurrentHealth => currentHealth;
-    public float CombatDistance(Vector3 observer)
-    {
-        Building building = GetComponent<Building>();
-        if (building == null) return Vector3.Distance(observer, transform.position);
-        Bounds bounds = building.GetVisualBounds();
-        Vector3 point = observer; point.y = bounds.center.y;
-        Vector3 delta = bounds.ClosestPoint(point) - point; delta.y = 0;
-        return delta.magnitude;
-    }
-    public Vector3 CombatApproach(Vector3 observer)
-    {
-        Building building = GetComponent<Building>();
-        if (building == null) return transform.position;
-        Bounds bounds = building.GetVisualBounds();
-        Vector3 point = observer; point.y = bounds.center.y;
-        Vector3 edge = bounds.ClosestPoint(point);
-        Vector3 outward = observer - bounds.center; outward.y = 0;
-        edge += outward.normalized * 0.8f;
-        edge.y = Terrain.activeTerrain != null ? Terrain.activeTerrain.SampleHeight(edge) + Terrain.activeTerrain.transform.position.y : observer.y;
-        return edge;
-    }
+    // Buildings reuse this component for health/damage/death; they have no UnitSelection.
+    public bool IsStructure => structure;
 
     public event Action<int, int> OnHealthChanged;
 
     private void Awake()
     {
         networkObject = GetComponent<NetworkObject>();
+        structure = GetComponent<UnitSelection>() == null;
         maxHealth = Mathf.Max(1, maxHealth);
         currentHealth = maxHealth;
     }
@@ -89,9 +72,15 @@ public class UnitHealth : MonoBehaviour
         GetComponent<RangedCombat>()?.CancelAttack();
         GetComponent<BuildingConstruction>()?.CancelConstruction();
         GetComponent<UnitSelection>()?.Deselect();
+        if (structure)
+        {
+            BuildingSelection selection = GetComponentInChildren<BuildingSelection>();
+            if (selection != null && selection.IsSelected) selection.Deselect();
+            GetComponent<Building>()?.HandleDestroyed();
+        }
         if (networkObject != null && networkObject.IsValid)
         {
-            if (GetComponent<UnitSelection>() != null)
+            if (!structure)
                 NetworkPlayerEconomy.Find(networkObject.Runner, networkObject.InputAuthority)?.ReleasePopulation();
             networkObject.Runner.Despawn(networkObject);
         }

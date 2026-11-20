@@ -1,0 +1,167 @@
+{
+  "$defs": {
+    "Build": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "BUILD",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "building_type": {
+          "const": "House",
+          "title": "Building Type",
+          "type": "string"
+        },
+        "count": {
+          "default": 1,
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 250,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_type",
+        "building_type"
+      ],
+      "title": "Build",
+      "type": "object"
+    },
+    "Research": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "RESEARCH",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "target_level": {
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Target Level",
+          "type": "integer"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 250,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_type",
+        "target_level"
+      ],
+      "title": "Research",
+      "type": "object"
+    },
+    "TrainUnit": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "const": "TRAIN_UNIT",
+          "title": "Action Type",
+          "type": "string"
+        },
+        "unit_type": {
+          "enum": [
+            "Worker",
+            "Builder",
+            "Soldier",
+            "Archer"
+          ],
+          "title": "Unit Type",
+          "type": "string"
+        },
+        "count": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "reason": {
+          "default": "",
+          "maxLength": 250,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_type",
+        "unit_type",
+        "count"
+      ],
+      "title": "TrainUnit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "RTSActionPlan \u2014 adapted from the course schema for this game's three action types.",
+  "properties": {
+    "summary": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "evidence": {
+      "items": {
+        "maxLength": 64,
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "actions": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "BUILD": "#/$defs/Build",
+            "RESEARCH": "#/$defs/Research",
+            "TRAIN_UNIT": "#/$defs/TrainUnit"
+          },
+          "propertyName": "action_type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/TrainUnit"
+          },
+          {
+            "$ref": "#/$defs/Build"
+          },
+          {
+            "$ref": "#/$defs/Research"
+          }
+        ]
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Actions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "summary",
+    "confidence",
+    "actions"
+  ],
+  "title": "RTSActionPlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

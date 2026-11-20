@@ -81,15 +81,6 @@ public sealed class RTSFogOfWar : MonoBehaviour
             if (entity.IsValid && entity.NetworkObject.Runner == runner && entity.Owner == player && entity.SightRadius > 0f)
                 grid.Reveal(entity.transform.position, entity.SightRadius);
     }
-    // AI uses exactly the existing reveal rules, freshly evaluated and fail-closed.
-    public bool RefreshAuthoritativeVisibility(NetworkRunner source, PlayerRef owner)
-    {
-        if (runner == null) runner = GetComponent<NetworkRunner>();
-        if (terrain == null) terrain = Terrain.activeTerrain;
-        if (source == null || source != runner || !source.IsRunning || !source.IsServer || terrain == null) return false;
-        UpdatePlayer(owner);
-        return true;
-    }
     public static bool CanSee(GameObject observer, GameObject target)
     {
         if (target == null) return false;

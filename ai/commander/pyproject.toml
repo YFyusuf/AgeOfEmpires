@@ -1,0 +1,24 @@
+[project]
+name = "rts-commander"
+version = "0.1.0"
+description = "AI Strategic Commander for the AgeOfEmpires Unity RTS (MCP server + agent + RAG)"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==2.3.0",        # official MCP Python SDK (MCPServer, Streamable HTTP, ClientSession)
+    "pydantic==2.14.4",  # typed tool I/O, snapshot contract, ActionPlan schema
+    "httpx==0.28.1",     # Ollama REST client, gateway tests
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["commander*"]

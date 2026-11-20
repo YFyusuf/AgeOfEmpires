@@ -513,7 +513,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 3.5
+  m_Speed: 3
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
@@ -585,7 +585,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  maxHealth: 100
+  maxHealth: 140
 --- !u!114 &7817201208232013665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -601,6 +601,8 @@ MonoBehaviour:
   attackDamage: 20
   attackRange: 2.5
   attackCooldown: 1.5
+  bonusAgainst: {fileID: 11400000, guid: d01c9f7adf64acb459e82a5406653586, type: 2}
+  bonusDamageMultiplier: 1.25
 --- !u!114 &1243062886457127531
 MonoBehaviour:
   m_ObjectHideFlags: 0

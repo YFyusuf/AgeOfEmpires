@@ -72,13 +72,14 @@ public class AttackTarget : MonoBehaviour
 
         nextUpdateTime = Time.time + updateInterval;
 
-        float distance = target.CombatDistance(transform.position);
+        float distance = CombatGeometry.DistanceTo(transform.position, target);
 
         if (distance > EffectiveRange)
         {
+            // Buildings: walk to the nearest edge (the centre is inside the building).
             movement.MoveTo(
-                target.CombatApproach(transform.position),
-                EffectiveRange * 0.8f
+                CombatGeometry.ApproachPoint(transform.position, target),
+                target.IsStructure ? 0.3f : EffectiveRange * 0.8f
             );
         }
         else

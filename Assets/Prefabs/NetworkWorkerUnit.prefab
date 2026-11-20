@@ -298,8 +298,6 @@ GameObject:
   - component: {fileID: 3424178711823465287}
   - component: {fileID: 6871517770922524231}
   - component: {fileID: 9051812321307461806}
-  - component: {fileID: 5192903513890280337}
-  - component: {fileID: 1638609508775945535}
   m_Layer: 3
   m_Name: HealthBarCanvas
   m_TagString: Untagged
@@ -404,32 +402,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarBillboard
   targetCamera: {fileID: 0}
---- !u!114 &5192903513890280337
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3075687194194513306}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  maxHealth: 100
---- !u!114 &1638609508775945535
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3075687194194513306}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26005018b5933664eb972b8717c75892, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UnitHealthBar
-  fillImage: {fileID: 5211604245344228107}
 --- !u!1 &3094759043668353512
 GameObject:
   m_ObjectHideFlags: 0
@@ -858,7 +830,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  maxHealth: 100
+  maxHealth: 60
 --- !u!114 &-7754597635106805107
 MonoBehaviour:
   m_ObjectHideFlags: 0

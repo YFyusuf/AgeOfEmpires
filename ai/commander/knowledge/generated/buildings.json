@@ -1,0 +1,30 @@
+[
+  {
+    "id": "building_stronghold",
+    "type": "building",
+    "name": "Stronghold",
+    "aliases_tr": "kale, ana kale, merkez, üs",
+    "text": "Stronghold is a building. Every player starts with one; it cannot be built. Health 1500. Can be upgraded up to level 3 (see Stronghold Level records). Sight 30."
+  },
+  {
+    "id": "building_town_center",
+    "type": "building",
+    "name": "Town Center",
+    "aliases_tr": "şehir merkezi, kasaba merkezi, merkez bina",
+    "text": "Town Center is a building. Trains: Worker, Builder. Every player starts with one; it cannot be built. Health 1000. Sight 26."
+  },
+  {
+    "id": "building_barracks",
+    "type": "building",
+    "name": "Barracks",
+    "aliases_tr": "kışla, kisla, asker binası",
+    "text": "Barracks is a building. Trains: Soldier, Archer. Every player starts with one; it cannot be built. Health 800. Sight 26."
+  },
+  {
+    "id": "building_house",
+    "type": "building",
+    "name": "House",
+    "aliases_tr": "ev, konut, nüfus binası",
+    "text": "House is a building. Built by a Builder. Cost: 100 wood. Build time: 10 s. Adds 5 population capacity when completed. Health 300. Sight 26."
+  }
+]

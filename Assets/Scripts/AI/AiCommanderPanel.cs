@@ -1,111 +1,300 @@
-using System;
-using System.Linq;
-using System.Text;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+// AI Strategic Commander chat panel (runtime-built uGUI, same style as RTSPlayerHUD).
+// F1 or the "AI KOMUTAN" button toggles it. Plain answers have no buttons; a currently executable plan is
+// shown as a card with cost, reasons, confidence and [Onayla] [Reddet] [Neden?].
 public sealed class AiCommanderPanel : MonoBehaviour
 {
+    private const float ClientTimeoutSeconds = 40f;
+    private static readonly Color Ink = new(0.89f, 0.94f, 1f);
+    private static readonly Color Muted = new(0.60f, 0.70f, 0.80f);
+    private static readonly Color Warn = new(0.98f, 0.80f, 0.42f);
+    private static readonly Color Bad = new(0.95f, 0.50f, 0.45f);
+    private static readonly Color Good = new(0.55f, 0.85f, 0.55f);
+
     private RTSPlayerHUD hud;
-    private AiCommanderService service;
+    private Font font;
     private GameObject panel;
-    private InputField question;
-    private Text output,status;
     private RectTransform content;
-    private Button ask,approve,reject,why,cancel;
-    private AiGatewayReply latest;
-    private bool busy,details;
-    private float deadline;
-    public void ClosePanel(){if(panel!=null)panel.SetActive(false);}
-    public void Initialize(RTSPlayerHUD owner,RectTransform root,AiCommanderService backend)
+    private ScrollRect scroll;
+    private InputField input;
+    private Text status;
+    private AiCommanderBridge bridge;
+    private bool waiting;
+    private float waitStarted;
+    private readonly Dictionary<string, PlanCard> cards = new();
+
+    private sealed class PlanCard
     {
-        hud=owner;service=backend;
-        // Modal commander: closing conflicting transient panels preserves the permanent right sidebar.
-        panel=hud.Panel(root,"AI Commander",new Vector2(0.5f,0.5f),new Vector2(0,0),new Vector2(700,740),new Vector2(0.5f,0.5f));
-        hud.Label(panel.transform,"AI STRATEGIC COMMANDER",new Vector2(20,-15),new Vector2(660,30),22,Color.white);
-        status=hud.Label(panel.transform,"Host gateway · Ollama qwen2.5:7b · Approval required",new Vector2(20,-50),new Vector2(660,34),14,new Color(.65f,.8f,.95f));
-        GameObject box=hud.Panel(panel.transform,"AI question",new Vector2(0,1),new Vector2(20,-91),new Vector2(660,90),new Vector2(0,1));
-        question=box.AddComponent<InputField>();
-        Text text=hud.Label(box.transform,"",new Vector2(10,-6),new Vector2(640,78),17,Color.white);
-        question.textComponent=text;question.targetGraphic=box.GetComponent<Image>();question.lineType=InputField.LineType.MultiLineNewline;question.characterLimit=1200;
-        question.text="Kaynaklarımı, ordumu ve görünür düşmanları incele. Savunma için asker üretmek mi Stronghold yükseltmek mi daha uygun? Oyun kurallarına dayanarak bir plan öner.";
-        ask=Button("Ask AI / Analyze",20,-196,220,()=>Ask());
-        cancel=Button("Cancel",250,-196,130,()=>{service.Send("Cancel");busy=false;status.text="Cancelling…";});
-        Button("Close",550,-196,130,()=>panel.SetActive(false));
-        GameObject viewport=hud.Panel(panel.transform,"AI response viewport",new Vector2(0,1),new Vector2(20,-244),new Vector2(660,408),new Vector2(0,1));
-        viewport.AddComponent<RectMask2D>();
-        ScrollRect scroll=viewport.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;
-        GameObject body=new GameObject("AI response",typeof(RectTransform));body.transform.SetParent(viewport.transform,false);content=body.GetComponent<RectTransform>();
-        content.anchorMin=new Vector2(0,1);content.anchorMax=new Vector2(1,1);content.pivot=new Vector2(.5f,1);content.sizeDelta=new Vector2(-20,408);
-        output=body.AddComponent<Text>();output.font=UnityEngine.Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");output.fontSize=17;output.color=Color.white;output.supportRichText=false;output.raycastTarget=false;
-        scroll.viewport=viewport.GetComponent<RectTransform>();scroll.content=content;
-        approve=Button("APPROVE PLAN",20,-678,210,()=>Decide("Approve"));
-        reject=Button("REJECT",245,-678,160,()=>Decide("Reject"));
-        why=Button("ASK WHY / JSON",420,-678,260,()=>{details=!details;Render();});
-        Button toggle=Button("AI COMMANDER",20,-245,180,()=>
+        public readonly List<Button> Buttons = new();
+        public Text Result;
+        public GameObject Details;
+    }
+
+    public void Initialize(RTSPlayerHUD owner, RectTransform canvas)
+    {
+        hud = owner;
+        font = UnityEngine.Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+        GameObject toggle = hud.Panel(canvas, "Toggle AI", new Vector2(0, 0.5f), new Vector2(140, 350), new Vector2(160, 36), new Vector2(0, 0.5f));
+        Button toggleButton = toggle.AddComponent<Button>();
+        toggleButton.targetGraphic = toggle.GetComponent<Image>();
+        toggleButton.onClick.AddListener(Toggle);
+        Text toggleLabel = hud.Label(toggle.transform, "AI KOMUTAN (F1)", Vector2.zero, new Vector2(160, 36), 14, Ink);
+        toggleLabel.alignment = TextAnchor.MiddleCenter;
+
+        panel = hud.Panel(canvas, "AI Commander", Vector2.zero, new Vector2(24, 24), new Vector2(480, 600), Vector2.zero);
+        hud.Label(panel.transform, "AI STRATEJİK KOMUTAN", new Vector2(16, -12), new Vector2(300, 24), 15, Muted);
+        status = hud.Label(panel.transform, "Bağlanıyor…", new Vector2(250, -12), new Vector2(214, 24), 13, Muted);
+        status.alignment = TextAnchor.MiddleRight;
+
+        GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+        viewport.transform.SetParent(panel.transform, false);
+        viewport.GetComponent<Image>().color = new Color(0, 0, 0, 0.15f);
+        RectTransform viewRect = viewport.GetComponent<RectTransform>();
+        viewRect.anchorMin = Vector2.zero; viewRect.anchorMax = Vector2.one;
+        viewRect.offsetMin = new Vector2(12, 64); viewRect.offsetMax = new Vector2(-12, -44);
+
+        GameObject contentObject = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        contentObject.transform.SetParent(viewport.transform, false);
+        content = contentObject.GetComponent<RectTransform>();
+        content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1); content.pivot = new Vector2(0.5f, 1);
+        content.offsetMin = content.offsetMax = Vector2.zero;
+        VerticalLayoutGroup layout = contentObject.GetComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(8, 8, 8, 8); layout.spacing = 8;
+        layout.childControlHeight = true; layout.childControlWidth = true;
+        layout.childForceExpandHeight = false; layout.childForceExpandWidth = true;
+        contentObject.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        scroll = panel.AddComponent<ScrollRect>();
+        scroll.viewport = viewRect; scroll.content = content; scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 30f;
+
+        BuildInputRow();
+        panel.SetActive(false);
+        AddBlock(new Color(1, 1, 1, 0.05f), "Merhaba! Ordun, ekonomin ya da stratejin hakkında soru sor.\n" +
+                 "Örnek: \"Kaç askerim var?\", \"Nasıl gelişmeliyim?\", \"Okçulara karşı ne iyi?\"", Muted);
+    }
+
+    private void BuildInputRow()
+    {
+        GameObject box = hud.Panel(panel.transform, "Question", Vector2.zero, new Vector2(12, 12), new Vector2(362, 42), Vector2.zero);
+        input = box.AddComponent<InputField>();
+        Text text = hud.Label(box.transform, "", new Vector2(10, 0), new Vector2(342, 42), 15, Ink);
+        Text placeholder = hud.Label(box.transform, "Komutana sor…", new Vector2(10, 0), new Vector2(342, 42), 15, Muted);
+        placeholder.fontStyle = FontStyle.Italic;
+        input.textComponent = text; input.placeholder = placeholder;
+        input.characterLimit = 300; input.lineType = InputField.LineType.SingleLine;
+        input.onEndEdit.AddListener(_ =>
         {
-            panel.SetActive(!panel.activeSelf);
-            if(panel.activeSelf)
-            {
-                GetComponent<RTSDemoPanel>()?.ClosePanel();
-                UnitSelection.ClearSelection();
-                BuildingSelection.SelectedBuilding?.Deselect();
-            }
-        },root);
-        toggle.GetComponent<RectTransform>().anchorMin=toggle.GetComponent<RectTransform>().anchorMax=new Vector2(0,1);
-        service.Response+=OnResponse;BuildingSelection.OnSelectionChanged+=OnBuildingSelected;
-        panel.SetActive(false);SetOutput("Ask a strategy question. No game action occurs before you approve a plan.");
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)) Send();
+        });
+        GameObject send = hud.Panel(panel.transform, "Send", Vector2.zero, new Vector2(382, 12), new Vector2(86, 42), Vector2.zero);
+        Button button = send.AddComponent<Button>();
+        button.targetGraphic = send.GetComponent<Image>();
+        button.onClick.AddListener(Send);
+        Text label = hud.Label(send.transform, "Gönder", Vector2.zero, new Vector2(86, 42), 15, Ink);
+        label.alignment = TextAnchor.MiddleCenter;
     }
-    private Button Button(string label,float x,float y,float width,UnityEngine.Events.UnityAction action,Transform parent=null)
+
+    private void Toggle()
     {
-        GameObject obj=hud.Panel(parent!=null?parent:panel.transform,label,new Vector2(0,1),new Vector2(x,y),new Vector2(width,34),new Vector2(0,1));
-        Button button=obj.AddComponent<Button>();button.targetGraphic=obj.GetComponent<Image>();button.onClick.AddListener(action);
-        Text text=hud.Label(obj.transform,label,Vector2.zero,new Vector2(width,34),15,Color.white);text.alignment=TextAnchor.MiddleCenter;return button;
+        panel.SetActive(!panel.activeSelf);
+        if (panel.activeSelf) input.ActivateInputField();
     }
-    private void Ask()
-    {
-        if(busy || string.IsNullOrWhiteSpace(question.text))return;
-        latest=null;details=false;
-        if(!service.Send("Ask",question.text)){status.text="Join a running match first.";return;}
-        busy=true;deadline=Time.realtimeSinceStartup+255;status.text="Analyzing… dynamic MCP tools / RAG / Ollama";
-        SetOutput("Waiting for AI. You can continue playing or cancel.");
-    }
-    private void Decide(string decision)
-    {
-        if(latest?.plan==null || busy)return;
-        string id=latest.plan.plan_id;
-        if(service.Send(decision,planId:id)){busy=true;deadline=Time.realtimeSinceStartup+15;latest=null;status.text=decision+" submitted; waiting for Host validation.";}
-    }
-    private void OnResponse(string json)
-    {
-        busy=false;
-        try
-        {
-            AiGatewayReply reply=JsonUtility.FromJson<AiGatewayReply>(json);
-            if(!string.IsNullOrEmpty(reply.error)){latest=null;status.text=reply.error;return;}
-            latest=reply;status.text=$"Ready · {reply.duration_ms/1000f:0.0}s · tools: {string.Join(", ",reply.tool_calls??Array.Empty<string>())}";Render();
-        }
-        catch(Exception){latest=null;status.text="Invalid AI response; no action executed.";}
-    }
-    private void Render()
-    {
-        AiActionPlan plan=latest?.plan;if(plan==null)return;
-        StringBuilder text=new();text.AppendLine(plan.summary);text.AppendLine($"\nConfidence: {plan.confidence:P0}\nEstimated cost (proposal): {plan.estimated_cost}");
-        foreach(AiAction action in plan.actions)text.AppendLine($"\n• {action.action_type} {action.unit_type} x{action.count} / target {action.target_id}\n{action.reason}");
-        text.AppendLine("\nActual game-data cost: "+latest.actual_cost);text.AppendLine("Host preflight: "+latest.validation_status);
-        text.AppendLine("\nReason: "+plan.reason);text.AppendLine("\nEvidence: "+plan.evidence);text.AppendLine("\nSources: "+string.Join(", ",plan.source_ids));
-        text.AppendLine("\nMCP tools: "+string.Join(", ",latest.tool_calls??Array.Empty<string>()));
-        text.AppendLine("\nHost rechecks actual costs, population, ownership and visibility. Plans expire after 120 seconds. Partial execution stops at the first failure.");
-        if(details)text.AppendLine("\nSchema-valid JSON\n"+JsonUtility.ToJson(plan,true));
-        SetOutput(text.ToString());
-    }
-    private void SetOutput(string text){output.text=text;content.sizeDelta=new Vector2(-20,Mathf.Max(408,output.preferredHeight+24));content.anchoredPosition=Vector2.zero;}
+
     private void Update()
     {
-        if(ask==null)return;
-        if(busy && Time.realtimeSinceStartup>deadline){busy=false;latest=null;status.text="Request timed out; no automatic action performed.";}
-        ask.interactable=!busy;cancel.interactable=busy;approve.interactable=reject.interactable=!busy && latest?.plan!=null;why.interactable=latest?.plan!=null;
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.f1Key.wasPressedThisFrame && !RTSDemoPanel.IsEditingText) Toggle();
+        if (bridge == null)
+        {
+            bridge = AiCommanderBridge.Local;
+            if (bridge != null)
+            {
+                bridge.AnswerReceived += OnAnswer;
+                bridge.PlanResultReceived += OnPlanResult;
+            }
+        }
+        if (waiting)
+        {
+            float elapsed = Time.unscaledTime - waitStarted;
+            status.text = "Düşünüyor" + new string('.', 1 + (int)(elapsed * 2f) % 3) + $" {elapsed:0} sn";
+            if (elapsed > ClientTimeoutSeconds)
+            {
+                waiting = false;
+                AddBlock(new Color(0.6f, 0.15f, 0.12f, 0.35f), "Yanıt alınamadı (zaman aşımı). Tekrar dene.", Bad);
+            }
+        }
+        else status.text = bridge != null ? "Hazır" : "Oyuna bağlanınca kullanılabilir";
     }
-    private void OnBuildingSelected(BuildingSelection selected){if(selected!=null)ClosePanel();}
-    private void OnDestroy(){if(service!=null)service.Response-=OnResponse;BuildingSelection.OnSelectionChanged-=OnBuildingSelected;}
+
+    private void Send()
+    {
+        string question = input.text.Trim();
+        if (question.Length == 0) return;
+        if (bridge == null) { AddBlock(new Color(0.6f, 0.15f, 0.12f, 0.35f), "Önce bir oyuna bağlan (Host/Join).", Bad); return; }
+        if (waiting) { status.text = "Önceki soru yanıtlanıyor…"; return; }
+        AddBlock(new Color(0.20f, 0.35f, 0.55f, 0.45f), question, Ink, TextAnchor.UpperRight);
+        if (bridge.Ask(question)) { waiting = true; waitStarted = Time.unscaledTime; }
+        input.text = "";
+        input.ActivateInputField();
+    }
+
+    private void OnAnswer(AiAskResponse response)
+    {
+        waiting = false;
+        RectTransform block = AddBlock(response.ok ? new Color(1, 1, 1, 0.07f) : new Color(0.6f, 0.15f, 0.12f, 0.35f),
+                                       response.answer, response.ok ? Ink : Bad);
+        foreach (string note in response.notes ?? new string[0]) AddText(block, "! " + note, 13, Warn);
+        if (response.tools_used != null && response.tools_used.Length > 0)
+        {
+            List<string> tools = new();
+            foreach (AiToolUse tool in response.tools_used) tools.Add(tool.ok ? tool.name : tool.name + " (hata)");
+            AddText(block, $"Araçlar: {string.Join(", ", tools)} · {response.latency_ms / 1000f:0.0} sn · {response.llm_calls} model çağrısı", 11, Muted);
+        }
+        if (response.has_plan) AddPlanCard(response);
+        StartCoroutine(ScrollToBottom());
+    }
+
+    private void AddPlanCard(AiAskResponse response)
+    {
+        AiPlanView plan = response.plan;
+        RectTransform card = AddBlock(new Color(0.85f, 0.70f, 0.30f, 0.14f), "ÖNERİLEN PLAN", Warn);
+        AddText(card, plan.summary, 15, Ink);
+        foreach (AiPlanActionView action in plan.actions)
+        {
+            AddText(card, $"• {Describe(action)}  —  {CostText(action.cost)}", 14, Ink);
+            if (!string.IsNullOrEmpty(action.reason)) AddText(card, "   " + action.reason, 12, Muted);
+        }
+        AddText(card, $"Toplam maliyet: {CostText(plan.total_cost)}", 13, Ink);
+        AddText(card, $"Güven: %{Mathf.RoundToInt(plan.confidence * 100)}{(plan.confidence_limited ? " (sınırlı)" : "")}", 13,
+                plan.confidence_limited ? Warn : Ink);
+
+        PlanCard state = new PlanCard();
+        GameObject row = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+        row.transform.SetParent(card, false);
+        row.GetComponent<LayoutElement>().preferredHeight = 34;
+        HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
+        rowLayout.spacing = 8; rowLayout.childControlWidth = true; rowLayout.childForceExpandWidth = true;
+        rowLayout.childControlHeight = true; rowLayout.childForceExpandHeight = true;
+        string planId = response.plan_id;
+        state.Buttons.Add(AddButton(row.transform, "Onayla", new Color(0.25f, 0.55f, 0.30f, 0.95f), () => Decide(planId, true)));
+        state.Buttons.Add(AddButton(row.transform, "Reddet", new Color(0.55f, 0.22f, 0.20f, 0.95f), () => Decide(planId, false)));
+        AddButton(row.transform, "Neden?", new Color(0.25f, 0.32f, 0.42f, 0.95f), () =>
+        {
+            state.Details.SetActive(!state.Details.activeSelf);
+            StartCoroutine(ScrollToBottom());
+        });
+
+        GameObject details = new GameObject("Details", typeof(RectTransform), typeof(VerticalLayoutGroup));
+        details.transform.SetParent(card, false);
+        VerticalLayoutGroup detailLayout = details.GetComponent<VerticalLayoutGroup>();
+        detailLayout.childControlHeight = true; detailLayout.childControlWidth = true; detailLayout.childForceExpandHeight = false;
+        AddText(details.transform, "Kanıt: " + (plan.evidence.Length > 0 ? string.Join(", ", plan.evidence) : "—"), 12, Muted);
+        AddText(details.transform, $"Plan durumu: {response.plan_status}. Onaylarsan Host planı GÜNCEL oyun durumuna göre " +
+                                   "yeniden doğrular ve normal oyun komutlarıyla uygular.", 12, Muted);
+        details.SetActive(false);
+        state.Details = details;
+        state.Result = AddText(card, "", 13, Muted);
+        state.Result.gameObject.SetActive(false);
+        cards[planId] = state;
+    }
+
+    private void Decide(string planId, bool approve)
+    {
+        if (bridge == null || !cards.TryGetValue(planId, out PlanCard card)) return;
+        foreach (Button button in card.Buttons) button.interactable = false;
+        card.Result.gameObject.SetActive(true);
+        card.Result.text = approve ? "Host doğruluyor…" : "Reddediliyor…";
+        bridge.Decide(planId, approve);
+    }
+
+    private void OnPlanResult(AiPlanResult result)
+    {
+        if (!cards.TryGetValue(result.plan_id ?? "", out PlanCard card)) return;
+        card.Result.gameObject.SetActive(true);
+        card.Result.text = (result.approved ? (result.executed ? "Uygulandı: " : "Uygulanamadı: ") : "Reddedildi: ")
+                           + string.Join(" ", result.messages ?? new string[0]);
+        card.Result.color = result.approved ? (result.executed ? Good : Bad) : Muted;
+        StartCoroutine(ScrollToBottom());
+    }
+
+    private static string Describe(AiPlanActionView action) => action.action_type switch
+    {
+        "TRAIN_UNIT" => $"{action.count} × {action.unit_type} eğit",
+        "BUILD" => $"{action.count} × House inşa et",
+        "RESEARCH" => $"Kaleyi {action.target_level}. seviyeye yükselt",
+        _ => action.action_type
+    };
+
+    private static string CostText(AiResourceAmounts cost)
+    {
+        List<string> parts = new();
+        if (cost.wood > 0) parts.Add($"{cost.wood} odun");
+        if (cost.stone > 0) parts.Add($"{cost.stone} taş");
+        if (cost.gold > 0) parts.Add($"{cost.gold} altın");
+        if (cost.food > 0) parts.Add($"{cost.food} yiyecek");
+        return parts.Count > 0 ? string.Join(", ", parts) : "ücretsiz";
+    }
+
+    // ---------- small UI builders ----------
+    private RectTransform AddBlock(Color background, string text, Color color, TextAnchor alignment = TextAnchor.UpperLeft)
+    {
+        GameObject block = new GameObject("Message", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
+        block.transform.SetParent(content, false);
+        block.GetComponent<Image>().color = background;
+        VerticalLayoutGroup layout = block.GetComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(10, 10, 8, 8); layout.spacing = 4;
+        layout.childControlHeight = true; layout.childControlWidth = true;
+        layout.childForceExpandHeight = false; layout.childForceExpandWidth = true;
+        AddText(block.transform, text, 15, color).alignment = alignment;
+        StartCoroutine(ScrollToBottom());
+        return block.GetComponent<RectTransform>();
+    }
+
+    private Text AddText(Transform parent, string value, int size, Color color)
+    {
+        Text text = new GameObject("Text", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+        text.transform.SetParent(parent, false);
+        text.font = font; text.fontSize = size; text.color = color; text.text = value;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.supportRichText = false; text.raycastTarget = false;
+        return text;
+    }
+
+    private Button AddButton(Transform parent, string label, Color color, UnityEngine.Events.UnityAction onClick)
+    {
+        GameObject go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        go.GetComponent<Image>().color = color;
+        Button button = go.GetComponent<Button>();
+        button.onClick.AddListener(onClick);
+        Text text = AddText(go.transform, label, 14, Ink);
+        text.alignment = TextAnchor.MiddleCenter;
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero;
+        return button;
+    }
+
+    private IEnumerator ScrollToBottom()
+    {
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        scroll.verticalNormalizedPosition = 0f;
+    }
+
+    private void OnDestroy()
+    {
+        if (bridge != null)
+        {
+            bridge.AnswerReceived -= OnAnswer;
+            bridge.PlanResultReceived -= OnPlanResult;
+        }
+    }
 }

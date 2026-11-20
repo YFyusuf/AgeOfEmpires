@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "resources": [
+    "wood",
+    "stone",
+    "gold",
+    "food"
+  ],
+  "units": [
+    {
+      "id": "worker",
+      "name": "Worker",
+      "cost": {
+        "food": 50
+      },
+      "production_time_s": 1.5,
+      "population": 1,
+      "stats": {
+        "max_health": 60,
+        "move_speed": 3.5,
+        "sight_radius": 14
+      },
+      "abilities": [
+        {
+          "id": "gather",
+          "amount": 10,
+          "interval_s": 1.5
+        }
+      ],
+      "bonus_vs": []
+    },
+    {
+      "id": "builder",
+      "name": "Builder",
+      "cost": {
+        "wood": 50
+      },
+      "production_time_s": 2,
+      "population": 1,
+      "stats": {
+        "max_health": 70,
+        "move_speed": 3.2,
+        "sight_radius": 14
+      },
+      "abilities": [
+        {
+          "id": "build",
+          "buildings": [
+            "house"
+          ]
+        }
+      ],
+      "bonus_vs": []
+    },
+    {
+      "id": "soldier",
+      "name": "Soldier",
+      "cost": {
+        "wood": 75
+      },
+      "production_time_s": 2,
+      "population": 1,
+      "stats": {
+        "max_health": 140,
+        "move_speed": 3,
+        "sight_radius": 18,
+        "attack": {
+          "kind": "melee",
+          "damage": 20,
+          "range": 2.5,
+          "cooldown_s": 1.5
+        }
+      },
+      "abilities": [],
+      "bonus_vs": [
+        {
+          "target": "archer",
+          "damage_multiplier": 1.25
+        }
+      ]
+    },
+    {
+      "id": "archer",
+      "name": "Archer",
+      "cost": {
+        "gold": 75
+      },
+      "production_time_s": 2,
+      "population": 1,
+      "stats": {
+        "max_health": 80,
+        "move_speed": 3.6,
+        "sight_radius": 20,
+        "attack": {
+          "kind": "ranged",
+          "damage": 15,
+          "range": 10,
+          "cooldown_s": 2
+        }
+      },
+      "abilities": [],
+      "bonus_vs": []
+    }
+  ],
+  "buildings": [
+    {
+      "id": "stronghold",
+      "name": "Stronghold",
+      "sight_radius": 30,
+      "max_health": 1500,
+      "produces": [],
+      "buildable": false,
+      "starting_building": true,
+      "max_level": 3,
+      "base_area": {
+        "outer_size": 50,
+        "inner_size": 20,
+        "growth_per_level": 1.5
+      },
+      "auto_patrol": {
+        "min_soldiers": 10,
+        "patrol_fraction": 0.25
+      }
+    },
+    {
+      "id": "town_center",
+      "name": "Town Center",
+      "sight_radius": 26,
+      "max_health": 1000,
+      "produces": [
+        "worker",
+        "builder"
+      ],
+      "buildable": false,
+      "starting_building": true
+    },
+    {
+      "id": "barracks",
+      "name": "Barracks",
+      "sight_radius": 26,
+      "max_health": 800,
+      "produces": [
+        "soldier",
+        "archer"
+      ],
+      "buildable": false,
+      "starting_building": true
+    },
+    {
+      "id": "house",
+      "name": "House",
+      "sight_radius": 26,
+      "max_health": 300,
+      "produces": [],
+      "buildable": true,
+      "built_by": "builder",
+      "cost": {
+        "wood": 100
+      },
+      "build_time_s": 10,
+      "population_bonus": 5
+    }
+  ],
+  "progression": [
+    {
+      "id": "stronghold_level_2",
+      "name": "Stronghold Level 2",
+      "from_level": 1,
+      "to_level": 2,
+      "cost": {
+        "wood": 200,
+        "stone": 150
+      },
+      "population_bonus": 5,
+      "base_area_multiplier": 1.5,
+      "instant": true
+    },
+    {
+      "id": "stronghold_level_3",
+      "name": "Stronghold Level 3",
+      "from_level": 2,
+      "to_level": 3,
+      "cost": {
+        "wood": 400,
+        "stone": 300
+      },
+      "population_bonus": 5,
+      "base_area_multiplier": 2.25,
+      "instant": true
+    }
+  ],
+  "economy": {
+    "starting_resources": {
+      "wood": 2000,
+      "stone": 2000,
+      "gold": 2000,
+      "food": 2000
+    },
+    "starting_population_capacity": 10,
+    "resource_nodes": [
+      {
+        "id": "tree",
+        "resource": "wood",
+        "amount": 100
+      },
+      {
+        "id": "rock",
+        "resource": "stone",
+        "amount": 100
+      },
+      {
+        "id": "gold_rock",
+        "resource": "gold",
+        "amount": 100
+      },
+      {
+        "id": "fruit_tree",
+        "resource": "food",
+        "amount": 100
+      }
+    ]
+  },
+  "code_facts": {
+    "population_per_unit": 1,
+    "stronghold_upgrade_is_instant": true,
+    "max_house_build_distance_from_builder": 40
+  }
+}

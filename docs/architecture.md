@@ -1,63 +1,125 @@
-# AI Commander architecture
+# Architecture
 
-Unity/Photon Fusion Host remains the sole game authority. AI is an optional adviser.
+## 1. Components and trust boundaries
+
+```mermaid
+flowchart LR
+  subgraph Client["Unity Client (player 2)"]
+    P2[AiCommanderPanel] --> B2[AiCommanderBridge<br/>on own NetworkPlayerEconomy]
+  end
+  subgraph Host["Unity Host (state authority, player 1)"]
+    B1[AiCommanderBridge] --> SB[AiSafeSnapshotBuilder]
+    SB --> VS[VisibilityService.FilterFor<br/>fog of war]
+    B1 --> PS[PendingPlanStore]
+    B1 --> GV[GameActionValidator]
+    GV --> EX[AiPlanExecutor]
+    EX --> GP[Same Host methods as players:<br/>QueueProduction · TryUpgradeOnHost · TryStartHouseOnHost]
+  end
+  subgraph Py["Python Commander service 127.0.0.1:8770"]
+    GW[Gateway /v1/ask<br/>X-Commander-Key] --> SC[RequestScheduler FIFO]
+    SC --> SV[CommanderService]
+    SV --> AR[AgentRunner]
+    AR --> LLM[LLMClient → Ollama qwen2.5:7b]
+    AR --> MC[MCP client<br/>Authorization: session token]
+    MC --> MS[Custom RTS MCP server /mcp<br/>7 tools, scopes]
+    MS --> SS[(Session store<br/>fog-filtered snapshot)]
+    MS --> RAG[(FTS5 knowledge index)]
+    MS --> PL[Plan validator + remediator]
+  end
+  B2 -- "RPC_ToHost (InputAuthority only)" --> B1
+  B1 -- "RPC_ToClient (chunked)" --> B2
+  B1 -- HTTP JSON --> GW
+```
+
+Three trust boundaries:
+1. **Unity Host** is the only owner of game truth (Fusion Host Mode). Clients only send requests (RPCs).
+2. **Python service** receives one player's `AiSafeSnapshot`, already fog-filtered on the Host. It never
+   sees the full world, the enemy economy or hidden positions — they are never serialized.
+3. **LLM** only sees tool results it asked for and can only *propose*; it has no write tool.
+
+## 2. Ask flow
 
 ```mermaid
 sequenceDiagram
-    participant P as Player / approval UI
-    participant H as Fusion Host
-    participant G as Loopback gateway
-    participant L as Ollama qwen2.5:7b
-    participant M as Per-request MCP subprocess
-    participant R as SQLite FTS5 RAG
-    P->>H: Targeted Fusion question RPC (RpcInfo.Source)
-    H->>H: Validate sender, refresh own FogGrid, filter snapshot
-    H->>G: Async authenticated HTTP, fixed 127.0.0.1
-    G->>M: Private safe snapshot; real MCP initialize/list_tools
-    loop Bounded model-selected tool calls
-        G->>L: Question + discovered tools + prior results
-        L->>G: Tool selection/arguments
-        G->>M: MCP call_tool with schema validation
-        M->>R: Relevant knowledge search if selected
-        M->>G: Safe result
-    end
-    G->>L: Separate grammar-constrained final ActionPlan pass
-    G->>H: Schema-valid plan, host snapshot version, trace
-    H->>P: Targeted reply, proposal only
-    P->>H: Approve or Reject + opaque plan ID
-    H->>H: Consume owner-bound unexpired plan; validate current state
-    H->>H: Existing paid production/movement/attack/build/upgrade commands
+  participant C as Client panel
+  participant H as Host bridge
+  participant G as Gateway/Service
+  participant A as Agent
+  participant M as MCP server
+  participant L as LLM
+  C->>H: RPC_ToHost(Ask, question)  [identity = RPC source]
+  H->>H: AiSafeSnapshotBuilder.Build(player) (VisibilityService.FilterFor)
+  H->>G: POST /v1/ask {match_id, player, question, snapshot}
+  G->>G: create session (token, scopes, TTL 90 s)
+  A->>L: system + question + read-only tool list
+  L-->>A: tool calls (one or several)
+  A->>M: call tools (Bearer session token)
+  M-->>A: typed results (+ snapshot_age_s / stale)
+  A->>L: results as labelled lines (≤3 tool rounds)
+  A->>L: final turn, JSON grammar (answer, plan_requested, actions)
+  A->>M: propose_action_plan (code submits the plan, scope plan:propose)
+  G->>G: strict schema → evidence check → rule validation → remediation → confidence cap
+  G-->>H: {answer, notes, plan?, plan_id, plan_status, tools_used}
+  H->>H: PendingPlanStore.Add(owner, plan)
+  H-->>C: RPC_ToClient(Answer) — chunks of 100 chars
 ```
 
-## Responsibilities
+## 3. Approval flow (human in the loop)
 
-- `AiNetworkBridge`: static Fusion RPCs, without new scene/prefab NetworkBehaviour attachment. Questions target the server (`PlayerRef.None`); responses target the requesting player. Host-local responses use direct delivery. Client response handlers require server source. The RPC sender identity is engine supplied, never read from the question/model.
-- `AiCommanderService`: bounded fragment assembly, per-player busy/cooldown, request sequence, safe capture, async request lifecycle, pending owner-bound plans, 120-second approval expiry, replay consumption. Host connection credentials remain local.
-- `AiGatewayClient`: fixed loopback HttpClient endpoint; proxies and redirects disabled, cancellation, timeout, bounded response. No global relaxation of Unity HTTP policy.
-- `AiSafeSnapshot`: own wallet, own living units/buildings, real UnitData catalog, Stronghold progression, currently visible enemies. Uses the same fresh `RTSFogOfWar.UpdatePlayer` rules through an authority-only method; fails closed if unavailable.
-- `ai.gateway.server`: loopback-only token authentication, 256 KiB requests, bounded two-request admission, one inference at a time, 240-second total timeout.
-- `ai.agent.runtime`: real SDK client, discovers tools, calls Ollama, validates tool parameters, feeds results/errors back, caches identical calls, stops repetition, limits seven rounds/fourteen calls. No hard-coded tool sequence.
-- `ai.mcp_server`: official MCP SDK 1.26.0 FastMCP API, six read-only tools. Each subprocess receives one private snapshot; no global shared player store or player-ID tool parameter.
-- `GameActionValidator`: strict gameplay checks and existing Host adapters. AI has no references to the demo APIs.
+```mermaid
+sequenceDiagram
+  participant C as Client panel
+  participant H as Host bridge
+  C->>H: RPC_ToHost(Approve | Reject, plan_id)
+  H->>H: PendingPlanStore.TryTake (owner match, TTL 120 s, single use)
+  alt Reject
+    H-->>C: "Plan reddedildi; oyun durumu değişmedi" (logged)
+  else Approve
+    H->>H: GameActionValidator.Validate(plan, CURRENT state)
+    alt invalid now
+      H-->>C: validator errors, nothing executed
+    else valid
+      H->>H: AiPlanExecutor → same Host methods as normal actions
+      H-->>C: per-action results
+    end
+  end
+  H->>H: POST /v1/decision (audit log)
+```
 
-## Supported actions and partial execution
+## 4. Multiplayer authority model
+- **Topology:** Photon Fusion 2.1.4 **Host Mode** (`FusionSessionLauncher`: Host / Client, 2 players).
+- **State authority:** the Host simulates everything that changes the game: wallet (`ResourceWallet`),
+  production queues, building/House construction, combat damage, Stronghold upgrades, fog grids for all
+  players, match outcome. Networked properties (resources, population, health, Stronghold level,
+  `Defeated`) replicate to clients.
+- **Clients** send intents only: `RPC_RequestProduction`, `RPC_Upgrade`, `RPC_RequestHouse`,
+  `RPC_RequestMove/Attack/Gather`, `RPC_ToHost` (AI). The Host validates each one.
+- **Why Host Mode:** a two-player classroom RTS needs one authoritative economy and combat simulation;
+  Host Mode gives that without a dedicated server and makes AI security simple (the AI is reachable
+  only from the Host process).
+- **AI actions use the same path:** an approved plan calls `NetworkBuildingProduction.QueueProduction`
+  (via `TryQueueOnHost`), `NetworkStrongholdUpgrade.TryUpgradeOnHost` and
+  `NetworkUnitMovement.TryStartHouseOnHost` — exactly what the player's RPCs call.
 
-TRAIN_UNIT uses a completed owned producer and real UnitData. BUILD supports House through one owned Builder only. MOVE_GROUP uses existing FormationManager. ATTACK_TARGET requires current visibility and enemy ownership. UPGRADE_STRONGHOLD uses existing upgrade rules.
+## 5. Security layers (code, not prompt)
+| Threat | Control | Where |
+|---|---|---|
+| Fog-of-war leak | Snapshot built from what the player can see; zones instead of coordinates; strict snapshot schema rejects extra fields | `VisibilityService.FilterFor`, `domain/snapshot.py` (`extra="forbid"`) |
+| Identity spoofing | No `player_id`/`match_id` tool arguments; identity = Fusion RPC source → session token in MCP header | `AiCommanderBridge`, `mcp_server/access.py` |
+| Over-reach | Per-tool scopes; no write/file/shell/HTTP tools; unknown tools and extra arguments rejected and logged | `access.py`, `agent/runner.py` |
+| Malformed/illegal plans | Strict typed schema (oneOf), rule validator, deterministic remediator; never re-asks the model | `domain/action_plan.py`, `planning/*` |
+| Stale plans | Host re-validates the whole plan at approval against current state | `GameActionValidator` |
+| Unapproved execution | Only `plan_id` travels back; plan is owner-bound, single use, TTL | `PendingPlanStore` |
+| Prompt injection | Tool output/documents labelled as data; but the real guarantee is that hidden data is absent and no tool can act | prompts + all of the above |
+| Service abuse | Shared key (outside repo), localhost only, request/queue limits, 30 s timeouts | `gateway/app.py`, `scheduler.py`, `CommanderGatewayClient` |
 
-Schema validation and gameplay validation are separate. Gateway validation does not make an action legal. Host parses the original plan JSON strictly, not only JsonUtility's permissive DTO. Approval preflights aggregate resources/population and checks ownership, prerequisites and targets again. Then existing authority-side methods perform effects. Production reserves population, spends actual resources, and waits for its normal timer.
-
-Multi-order plans are **not transactional**. If a later queue placement, path or command fails, earlier accepted orders remain; execution stops, reports the accepted count and does not automatically replay. Normal production retains its existing spawn-failure refund behaviour.
-
-The model's text cost/confidence are advisory; the Host always recomputes actual costs. AI unavailability never blocks ordinary RTS play.
-
-## Existing RTS review
-
-Resources: NetworkPlayerEconomy/ResourceWallet; InputAuthority identifies owner, StateAuthority mutates. Group slots already existed. Worker Harvest directly credits the owner wallet at the resource node; no physical carry/return cycle is implemented. Stronghold Levels 1–3 change base layout/boundaries/sight. Building health was absent and is now configured using existing UnitHealth/UnitTeam/NetworkUnitState. Soldier melee versus Archer now has a small 25% damage bonus. MatchResultService waits until both players' three core types have been observed, then declares loss only when none remain. Terminal results replicate on each existing economy. Disconnect victory is not part of this objective rule.
-
-## API references consulted
-
-- [Official MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) — implementation targets pinned installed 1.26.0 APIs, checked by real stdio protocol tests.
-- [Ollama tool calling](https://github.com/ollama/ollama/blob/main/docs/capabilities/tool-calling.mdx)
-- [Ollama structured outputs](https://github.com/ollama/ollama/blob/main/docs/capabilities/structured-outputs.mdx)
-
-Dynamic tool selection and final JSON grammar are deliberately separate requests. Existing Ollama/model were reused; no model download or upgrade was performed.
+## 6. Design principles applied
+- **SRP:** gateway (transport) / service (use case) / agent (loop) / tools (capabilities) / planning
+  (rules) / rag / llm adapter are separate modules (`ai/commander/README.md`).
+- **DIP:** the agent depends on `LLMClient` and `ToolGateway` protocols; Ollama and MCP are adapters.
+  Tests use a scripted fake LLM and fake tools.
+- **Patterns used only where they solve a problem:** Adapter (LLM, MCP client), Strategy (queue policy),
+  registry by module (`register(mcp, …)` per tool group: a new tool group = a new file), Command-like
+  executor on the Unity side (each action type validated and executed through one code path).
+- **Single source of game truth for the AI:** `catalog_export.py` reads Unity assets; RAG records, the
+  cost tool and the validator all use that catalog, so the AI cannot drift from the game data.

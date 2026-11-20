@@ -14,6 +14,8 @@ public class BuildingConstruction : MonoBehaviour
     private float buildTimer;
     private bool animationStarted;
 
+    public bool IsConstructing => targetBuilding != null;
+
     private void Awake()
     {
         movement = GetComponent<UnitMovement>();

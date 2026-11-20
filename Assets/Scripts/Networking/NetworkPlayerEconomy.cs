@@ -39,8 +39,6 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
 
     [Networked] public int Population { get; set; }
     [Networked] public int PopulationCapacity { get; set; }
-    [Networked] public int MatchOutcome { get; private set; }
-    public void SetMatchOutcome(int value) { if (HasServerAuthority() && MatchOutcome == 0 && value >= 1 && value <= 3) MatchOutcome = value; }
 
     public static NetworkPlayerEconomy Find(NetworkRunner runner, PlayerRef owner)
     {
@@ -176,6 +174,14 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
             return;
 
         PopulationCapacity += amount;
+    }
+
+    public void DecreasePopulationCapacity(int amount)
+    {
+        if (!HasServerAuthority() || amount <= 0)
+            return;
+
+        PopulationCapacity = Mathf.Max(0, PopulationCapacity - amount);
     }
 
     // Explicit test-only entry points: wallet and network state always change together.

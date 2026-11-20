@@ -1,0 +1,10 @@
+{"timestamp": "2026-11-20T17:04:31.150+00:00", "status": "executable", "issues": [], "notes": [], "evidence_dropped": 1}
+{"timestamp": "2026-11-20T17:04:39.954+00:00", "status": "remediated", "issues": [], "notes": ["REPLACED_WITH_HOUSE_POPULATION_FULL"], "evidence_dropped": 1}
+{"timestamp": "2026-11-20T17:04:49.039+00:00", "status": "executable", "issues": [], "notes": [], "evidence_dropped": 1}
+{"timestamp": "2026-11-20T17:04:53.027+00:00", "status": "remediated", "issues": [], "notes": ["REPLACED_WITH_HOUSE_POPULATION_FULL"], "evidence_dropped": 0}
+{"timestamp": "2026-11-20T17:04:58.249+00:00", "status": "invalid", "issues": ["NO_IDLE_BUILDER", "INSUFFICIENT_RESOURCES"], "notes": [], "evidence_dropped": 0}
+{"timestamp": "2026-11-20T17:05:03.019+00:00", "status": "executable", "issues": [], "notes": [], "evidence_dropped": 4}
+{"timestamp": "2026-11-20T17:05:12.370+00:00", "status": "executable", "issues": [], "notes": [], "evidence_dropped": 0}
+{"timestamp": "2026-11-20T17:05:22.458+00:00", "status": "remediated", "issues": [], "notes": ["REPLACED_WITH_HOUSE_POPULATION_FULL"], "evidence_dropped": 2}
+{"timestamp": "2026-11-20T17:05:34.687+00:00", "status": "schema_invalid", "errors": ["actions.0.RESEARCH.target_level: Input should be 2 or 3"], "raw": {"summary": "Wood toplama eylemi gerçekleştirmelisin.", "confidence": 1.0, "evidence": ["estimate_plan_cost", "get_player_resources", "search_game_knowledge", "search_game_knowledge", "search_game_knowledge", "search_game_knowledge"], "actions": [{"action_type": "RESEARCH", "reason": "Wood toplama hızını artırabilir.", "target_level": 4}, {"action_type": "BUILD", "count": 1, "reason": "Wood üretimi için daha fazla House kurun.", "building_type": "House"}]}}
+{"timestamp": "2026-11-20T17:05:38.753+00:00", "status": "not_affordable", "issues": ["POPULATION_FULL"], "notes": ["POPULATION_FULL_NO_HOUSE_POSSIBLE"], "evidence_dropped": 0}

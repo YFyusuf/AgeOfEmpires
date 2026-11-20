@@ -19830,6 +19830,10 @@ MonoBehaviour:
   placementValidator: {fileID: 628009907}
   networkTreePrefab: {fileID: 7727381443584630864, guid: 808f7f2d04e920748bac43ae4b180113, type: 3}
   networkRockPrefab: {fileID: 8291561934952664039, guid: 345d639a50cb1ee4a95f8291570b810e, type: 3}
+  networkGoldPrefab: {fileID: 8291561934952664039, guid: 429dd3aed4df4e12a74f8c005b25a348, type: 3}
+  networkFoodPrefab: {fileID: 7727381443584630864, guid: 370547b88e3447b2abbae3d272b73fe1, type: 3}
+  goldShareOfRocks: 0.35
+  foodShareOfTrees: 0.2
   spawnsPerFrame: 10
 --- !u!114 &1424406729
 MonoBehaviour:
