@@ -115,7 +115,7 @@ public sealed class AiCommanderBridge : NetworkBehaviour
         if (hostBusy)
         {
             Reply(new AiAskResponse { request_id = requestId, ok = false, error_code = "PLAYER_BUSY",
-                                      answer = "Önceki soru hâlâ yanıtlanıyor, lütfen bekleyin." });
+                                      answer = "The previous question is still being answered, please wait." });
             yield break;
         }
         hostBusy = true;
@@ -152,7 +152,7 @@ public sealed class AiCommanderBridge : NetworkBehaviour
         if (!plans.TryTake(planId, player, out AiActionPlan plan, out string error))
             result.messages = new[] { error };
         else if (!approve)
-            result.messages = new[] { "Plan reddedildi; oyun durumu değişmedi." };
+            result.messages = new[] { "Plan rejected; the game state was not changed." };
         else
         {
             GameActionValidator.Result validation = GameActionValidator.Validate(plan, Runner, player);

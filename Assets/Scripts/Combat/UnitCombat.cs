@@ -38,25 +38,6 @@ public class UnitCombat : MonoBehaviour
         swordAnimation = GetComponent<SwordAttackAnimation>();
     }
 
-    private void Update()
-    {
-        // Temporary J test
-        if (gameObject.name != "Soldier")
-            return;
-
-        if (Keyboard.current != null &&
-            Keyboard.current.jKey.wasPressedThisFrame)
-        {
-            GameObject enemy = GameObject.Find("EnemySoldier");
-
-            if (enemy != null &&
-                enemy.TryGetComponent(out UnitHealth health))
-            {
-                Attack(health);
-            }
-        }
-    }
-
     public void Attack(UnitHealth target)
     {
         if (networkObject != null && (!networkObject.IsValid || !networkObject.HasStateAuthority)) return;
@@ -76,7 +57,7 @@ public class UnitCombat : MonoBehaviour
         if (Time.time < nextAttackTime)
             return;
 
-        // Kılıç sallama animasyonunu başlat
+        // Play the sword swing animation
         if (swordAnimation != null)
             swordAnimation.PlayAttack();
 
@@ -87,7 +68,7 @@ public class UnitCombat : MonoBehaviour
         nextAttackTime = Time.time + attackCooldown;
 
         Debug.Log(
-            $"{gameObject.name} kılıçla saldırdı! Hasar: {damage}"
+            $"{gameObject.name} attacked with a sword. Damage: {damage}"
         );
     }
 }

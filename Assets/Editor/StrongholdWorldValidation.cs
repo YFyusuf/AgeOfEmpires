@@ -31,7 +31,7 @@ public static class StrongholdWorldValidation
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != "Assets/Scenes/MainWorld.unity") throw new InvalidOperationException("Open MainWorld.");
-        SessionState.SetBool(Key, true); EditorApplication.EnterPlaymode();
+        SessionState.SetBool(Key, true); MainMenuPlayModeStart.BypassNextPlay(); EditorApplication.EnterPlaymode();
     }
     private static IEnumerator Wait(float seconds)
     { double deadline = EditorApplication.timeSinceStartup + seconds; while (EditorApplication.timeSinceStartup < deadline) yield return null; }
@@ -143,6 +143,8 @@ public static class StrongholdWorldValidation
         typeof(NetworkStrongholdUpgrade).GetMethod("RPC_Upgrade", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(upgrade, new object[] { 1, 1 });
         yield return Wait(0.2f);
         Check(upgrade.Level == 2 && ownEconomy.Wood == wood - cost.Wood, "Duplicate upgrade sequence does not charge or advance twice");
+        // Make the "cannot afford" case explicit: the default starting resources can afford Level 3.
+        ownEconomy.TrySpendResources(new ResourceCost(ownEconomy.Wood, ownEconomy.Stone, 0, 0));
         wood = ownEconomy.Wood; stone = ownEconomy.Stone;
         upgrade.RequestUpgrade(); yield return Wait(0.3f);
         Check(upgrade.Level == 2 && ownEconomy.Wood == wood && ownEconomy.Stone == stone && !upgrade.RequestPending, "Insufficient resources reject the upgrade without losing resources");

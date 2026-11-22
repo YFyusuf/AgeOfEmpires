@@ -13,6 +13,8 @@ public class AutoAttack : MonoBehaviour
     private AttackTarget attackTarget;
     private UnitMovement movement;
     private UnitTeam myTeam;
+    private ResourceGathering gathering;
+    private BuildingConstruction construction;
 
     private NetworkObject networkObject;
     private float nextScanTime;
@@ -25,6 +27,8 @@ public class AutoAttack : MonoBehaviour
         attackTarget = GetComponent<AttackTarget>();
         movement = GetComponent<UnitMovement>();
         myTeam = GetComponent<UnitTeam>();
+        gathering = GetComponent<ResourceGathering>();
+        construction = GetComponent<BuildingConstruction>();
     }
 
     private void Update()
@@ -36,17 +40,20 @@ public class AutoAttack : MonoBehaviour
 
         nextScanTime = Time.time + scanInterval;
 
-        if (meleeCombat == null ||
+        if ((meleeCombat == null && rangedCombat == null) ||
             attackTarget == null ||
             movement == null)
             return;
 
-        // Manuel veya otomatik bir saldiri zaten suruyorsa
-        // mevcut hedefi degistirme.
+        // Keep the current target while a manual or automatic attack is running.
         if (attackTarget.HasTarget)
             return;
 
-        // Oyuncunun verdigi hareket emrini bozma.
+        // Workers and Builders can fight, but they don't drop their job to look for one.
+        if ((gathering != null && gathering.IsGathering) || (construction != null && construction.IsConstructing))
+            return;
+
+        // Do not interrupt a move order given by the player.
         if (!movement.IsWithinStoppingDistance() && !(GetComponent<NetworkUnitMovement>()?.IsAutoPatrolling ?? false))
             return;
 
@@ -58,41 +65,11 @@ public class AutoAttack : MonoBehaviour
         }
     }
 
+    // Nearest enemy element: soldier, archer tower, Stronghold or any other building.
     private UnitHealth FindNearestEnemy()
     {
-        UnitHealth[] units =
-            FindObjectsByType<UnitHealth>(
-                FindObjectsSortMode.None
-            );
-
-        UnitHealth nearestEnemy = null;
-        float nearestDistance = detectionRange;
-
-        foreach (UnitHealth unit in units)
-        {
-            // Only a GameObject's primary health component counts (guards against stray duplicates).
-            if (unit == null || unit.CurrentHealth <= 0 || unit.gameObject == gameObject ||
-                unit.GetComponent<UnitHealth>() != unit || unit.IsStructure) // buildings only on explicit orders
-                continue;
-
-            UnitTeam otherTeam = unit.GetComponent<UnitTeam>();
-
-            if (!myTeam.IsEnemy(otherTeam) || !RTSFogOfWar.CanSee(gameObject, unit.gameObject) ||
-                (GetComponent<NetworkUnitMovement>() != null && !GetComponent<NetworkUnitMovement>().CanPursue(unit)))
-                continue;
-
-            float distance = Vector3.Distance(
-                transform.position,
-                unit.transform.position
-            );
-
-            if (distance < nearestDistance)
-            {
-                nearestDistance = distance;
-                nearestEnemy = unit;
-            }
-        }
-
-        return nearestEnemy;
+        NetworkUnitMovement network = GetComponent<NetworkUnitMovement>();
+        return CombatTargeting.FindNearestEnemy(gameObject, transform.position, detectionRange,
+            candidate => network == null || network.CanPursue(candidate));
     }
 }

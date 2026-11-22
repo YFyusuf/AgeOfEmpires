@@ -115,11 +115,7 @@ public class RTSSelectionBox : MonoBehaviour
 
         Rect selectionRect = GetScreenRect();
 
-        UnitSelection[] allUnits =
-            FindObjectsByType<UnitSelection>(
-                FindObjectsSortMode.None);
-
-        foreach (UnitSelection unit in allUnits)
+        foreach (UnitSelection unit in UnitSelection.ActiveUnits)
         {
             if (unit == null)
                 continue;

@@ -457,6 +457,9 @@ GameObject:
   - component: {fileID: 915000000000000001}
   - component: {fileID: 915000000000000002}
   - component: {fileID: 598797154351560167}
+  - component: {fileID: 8760670964458049246}
+  - component: {fileID: 2947763825423356089}
+  - component: {fileID: 642079426811977515}
   m_Layer: 3
   m_Name: NetworkBuilderUnit
   m_TagString: Unit
@@ -712,9 +715,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2201, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
   _Health: 0
+  _MaxHealth: 0
 --- !u!114 &915000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -725,7 +729,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b41ec1304be064d4c9a273be9d08e2d5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitTeam
   teamId: 1
 --- !u!114 &598797154351560167
@@ -738,9 +742,54 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogEntity
   sightRadius: 14
+--- !u!114 &8760670964458049246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806132415188494075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e92c6c728e90e24db425358b35a5de3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnitCombat
+  attackDamage: 8
+  attackRange: 2.2
+  attackCooldown: 1.6
+  bonusAgainst: {fileID: 0}
+  bonusDamageMultiplier: 1.25
+--- !u!114 &2947763825423356089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806132415188494075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 099f68d4daa7be14c95c5b463c0869b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackTarget
+  attackRange: 2.2
+  updateInterval: 0.2
+--- !u!114 &642079426811977515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806132415188494075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 383f5822efb6f7b44b8e943f3bf104cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoAttack
+  detectionRange: 6
+  scanInterval: 0.5
 --- !u!1 &1960234644721443469
 GameObject:
   m_ObjectHideFlags: 0

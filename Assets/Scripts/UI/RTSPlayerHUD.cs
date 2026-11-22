@@ -11,7 +11,7 @@ public sealed class RTSPlayerHUD : MonoBehaviour
     private GameObject selectedPanel;
     private GameObject resourcePanel;
     private GameObject armyPanel;
-    private readonly Text[] armyAmounts = new Text[4];
+    private readonly Text[] armyAmounts = new Text[5];
     private Text population;
     private FusionSessionLauncher sessionLauncher;
     private float nextArmyRefresh;
@@ -53,8 +53,8 @@ public sealed class RTSPlayerHUD : MonoBehaviour
         selectedPanel.SetActive(false);
 
         resourcePanel = Panel(root, "Resources", Vector2.one, new Vector2(-24, -80), new Vector2(254, 286), Vector2.one);
-        Label(resourcePanel.transform, "KAYNAKLAR", new Vector2(20, -20), new Vector2(190, 24), 15, muted);
-        string[] names = { "Odun", "Taş", "Altın", "Yiyecek" };
+        Label(resourcePanel.transform, "RESOURCES", new Vector2(20, -20), new Vector2(190, 24), 15, muted);
+        string[] names = { "Wood", "Stone", "Gold", "Food" };
         Color[] colors = { new Color(0.56f, 0.78f, 0.52f), new Color(0.60f, 0.72f, 0.83f), new Color(0.95f, 0.75f, 0.30f), new Color(0.93f, 0.53f, 0.39f) };
         for (int i = 0; i < 4; i++)
         {
@@ -92,6 +92,8 @@ public sealed class RTSPlayerHUD : MonoBehaviour
             view.Initialize(this, canvasObject.GetComponent<RectTransform>(), controls);
             gameObject.AddComponent<AiCommanderPanel>().Initialize(this, canvasObject.GetComponent<RectTransform>());
         }
+        gameObject.AddComponent<BuildMenuPanel>().Initialize(canvasObject.GetComponent<RectTransform>());
+        gameObject.AddComponent<FieldGuidePanel>().Initialize(canvasObject.GetComponent<RectTransform>());
         offline = ResourceManager.Instance;
         if (offline != null) offline.OnResourcesChanged += RefreshResources;
         UnitSelection.SelectionChanged += RefreshSelection;
@@ -102,10 +104,10 @@ public sealed class RTSPlayerHUD : MonoBehaviour
     }
     private void BuildArmyPanel(RectTransform root)
     {
-        armyPanel = Panel(root, "Army and population", Vector2.one, new Vector2(-24, -440), new Vector2(254, 286), Vector2.one);
-        Label(armyPanel.transform, "ORDU & NÜFUS", new Vector2(20, -20), new Vector2(214, 24), 15, muted);
-        string[] names = { "Worker", "Builder", "Soldier", "Archer" };
-        for (int i = 0; i < 4; i++)
+        armyPanel = Panel(root, "Army and population", Vector2.one, new Vector2(-24, -440), new Vector2(254, 328), Vector2.one);
+        Label(armyPanel.transform, "ARMY & POPULATION", new Vector2(20, -20), new Vector2(214, 24), 15, muted);
+        string[] names = { "Worker", "Builder", "Soldier", "Archer", "Cavalry" };
+        for (int i = 0; i < names.Length; i++)
         {
             float y = -61 - i * 42;
             Image badge = ImageAt(armyPanel.transform, names[i] + " icon", new Vector2(20, y), new Vector2(24, 26));
@@ -114,7 +116,7 @@ public sealed class RTSPlayerHUD : MonoBehaviour
             armyAmounts[i] = Label(armyPanel.transform, "0", new Vector2(166, y), new Vector2(68, 26), 20, ink);
             armyAmounts[i].alignment = TextAnchor.MiddleRight;
         }
-        population = Label(armyPanel.transform, "Toplam Nüfus: —", new Vector2(20, -242), new Vector2(214, 28), 17, ink);
+        population = Label(armyPanel.transform, "Population: —", new Vector2(20, -284), new Vector2(214, 28), 17, ink);
         population.resizeTextForBestFit = true; population.resizeTextMinSize = 12; population.resizeTextMaxSize = 17;
         GameObject toggle = Panel(root, "Toggle army", Vector2.one, new Vector2(-24, -384), new Vector2(48, 42), Vector2.one);
         Button button = toggle.AddComponent<Button>(); button.targetGraphic = toggle.GetComponent<Image>();
@@ -133,13 +135,13 @@ public sealed class RTSPlayerHUD : MonoBehaviour
         if (runner == null && sessionLauncher != null) runner = sessionLauncher.GetComponent<NetworkRunner>();
         bool online = runner != null && runner.IsRunning;
         UnitRoster counts = UnitRoster.Capture(runner, online ? runner.LocalPlayer : PlayerRef.None);
-        for (int i = 0; i < 4; i++) armyAmounts[i].text = counts[(RTSUnitKind)i].ToString();
+        for (int i = 0; i < armyAmounts.Length; i++) armyAmounts[i].text = counts[(RTSUnitKind)i].ToString();
         if (online)
         {
             NetworkPlayerEconomy local = NetworkPlayerEconomy.Local;
-            population.text = local == null ? "Toplam Nüfus: —" : $"Toplam Nüfus: {local.Population} / {local.PopulationCapacity}";
+            population.text = local == null ? "Population: —" : $"Population: {local.Population} / {local.PopulationCapacity}";
         }
-        else population.text = offline == null ? "Toplam Nüfus: —" : $"Toplam Nüfus: {offline.population} / {offline.populationCapacity}";
+        else population.text = offline == null ? "Population: —" : $"Population: {offline.population} / {offline.populationCapacity}";
     }
     private void BindEconomy()
     {
@@ -244,6 +246,8 @@ public sealed class RTSPlayerHUD : MonoBehaviour
             if (kind == 9) fill = (Mathf.Abs(x - (21 - dy * dy / 38f)) < 2 && y > 3 && y < 29) ||
                 (x == 12 && y > 3 && y < 29) || (y > 14 && y < 17 && x > 4 && x < 29) ||
                 (x > 23 && Mathf.Abs(dy) < (30 - x) * 0.7f);
+            if (kind == 10) fill = (x > 8 && x < 20 && y > 3 && y < 16) || (x > 12 && x < 24 && y >= 14 && y < 24 && x - 12 > (y - 14) * 0.4f) ||
+                (x > 18 && x < 29 && y > 20 && y < 27) || (x > 13 && x < 17 && y >= 24 && y < 30);
             texture.SetPixel(x, y, fill ? Color.white : Color.clear);
         }
         texture.Apply();

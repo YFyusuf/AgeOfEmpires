@@ -11,7 +11,14 @@ public class Building : MonoBehaviour
     [Min(0)] public int populationCapacityBonus = 5;
     public ResourceType costType = ResourceType.Wood;
     public int buildCost = 100;
+    [Tooltip("Resources paid on top of buildCost (e.g. Stone for a Catapult Tower).")]
+    public ResourceCost extraCost;
     public float buildTime = 10f;
+    [Tooltip("Half size (x, z) of the ground area that must be free when this building is placed.")]
+    public Vector2 footprintHalfSize = new(2.5f, 2.5f);
+
+    // Full price of a network placement: the main resource plus any extra resources.
+    public ResourceCost Cost => ResourceCost.FromSingle(costType, Mathf.Max(0, buildCost)).Plus(extraCost);
 
     [Header("Construction")]
     public bool isBuilt = true;

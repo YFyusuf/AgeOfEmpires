@@ -881,6 +881,8 @@ MonoBehaviour:
   attackDamage: 20
   attackRange: 2.5
   attackCooldown: 1.5
+  bonusAgainst: {fileID: 0}
+  bonusDamageMultiplier: 1.25
 --- !u!114 &1325128317257410533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -907,7 +909,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedCombat
   arrowPrefab: {fileID: 6481763238626068349, guid: c01a0ecef128e0440b05748aed589936, type: 3}
-  attackDamage: 15
+  attackDamage: 22
   attackRange: 10
   attackCooldown: 2
   arrowSpawnHeight: 1.5
@@ -1039,9 +1041,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 71bd5e950a844385b8ab8130d53d2201, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
   _Health: 0
+  _MaxHealth: 0
 --- !u!114 &915000000000000003
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1052,7 +1055,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 099f68d4daa7be14c95c5b463c0869b0, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttackTarget
   attackRange: 2.5
   updateInterval: 0.2
@@ -1066,7 +1069,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb1d1639056a888489683df218b2602c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogEntity
   sightRadius: 20
 --- !u!1 &4954388886988911505

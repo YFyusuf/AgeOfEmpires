@@ -18,7 +18,13 @@
       "stats": {
         "max_health": 60,
         "move_speed": 3.5,
-        "sight_radius": 14
+        "sight_radius": 14,
+        "attack": {
+          "kind": "melee",
+          "damage": 6,
+          "range": 2.2,
+          "cooldown_s": 1.6
+        }
       },
       "abilities": [
         {
@@ -40,7 +46,13 @@
       "stats": {
         "max_health": 70,
         "move_speed": 3.2,
-        "sight_radius": 14
+        "sight_radius": 14,
+        "attack": {
+          "kind": "melee",
+          "damage": 8,
+          "range": 2.2,
+          "cooldown_s": 1.6
+        }
       },
       "abilities": [
         {
@@ -66,7 +78,7 @@
         "sight_radius": 18,
         "attack": {
           "kind": "melee",
-          "damage": 20,
+          "damage": 32,
           "range": 2.5,
           "cooldown_s": 1.5
         }
@@ -93,7 +105,7 @@
         "sight_radius": 20,
         "attack": {
           "kind": "ranged",
-          "damage": 15,
+          "damage": 22,
           "range": 10,
           "cooldown_s": 2
         }
@@ -107,7 +119,7 @@
       "id": "stronghold",
       "name": "Stronghold",
       "sight_radius": 30,
-      "max_health": 1500,
+      "max_health": 3000,
       "produces": [],
       "buildable": false,
       "starting_building": true,

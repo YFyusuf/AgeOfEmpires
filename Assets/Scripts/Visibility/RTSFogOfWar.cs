@@ -59,7 +59,7 @@ public sealed class RTSFogOfWar : MonoBehaviour
         if (Time.unscaledTime < nextUpdate) return;
         nextUpdate = Time.unscaledTime + updateInterval;
         if (runner.IsServer)
-            foreach (PlayerRef player in runner.ActivePlayers) UpdatePlayer(player);
+            foreach (PlayerRef player in MatchPlayers.All(runner)) UpdatePlayer(player);
         else UpdatePlayer(runner.LocalPlayer);
         FogGrid local = GetGrid(runner.LocalPlayer);
         if (overlay == null) CreateOverlay();

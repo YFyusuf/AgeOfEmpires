@@ -4,27 +4,27 @@
     "type": "unit",
     "name": "Worker",
     "aliases_tr": "işçi, isci, köylü, toplayıcı, kaynak toplayan",
-    "text": "Worker is a unit trained at the Town Center. Cost: 50 food. Production time: 1.5 s. Population: 1. Health 60, move speed 3.5, sight 14. Cannot attack. Gathers 10 resource every 1.5 s from trees, rocks, gold rocks and fruit trees."
+    "text": "Worker is a unit trained at the Town Center. Cost: 50 food. Production time: 1.5 s. Population: 1. Health 60, move speed 3.5, sight 14. Attack: melee, 6 damage, range 2.2, every 1.6 s. Gathers 10 resource every 1.5 s from trees, rocks, gold rocks and fruit trees."
   },
   {
     "id": "unit_builder",
     "type": "unit",
     "name": "Builder",
     "aliases_tr": "inşaatçı, insaatci, yapıcı, usta, ev yapan",
-    "text": "Builder is a unit trained at the Town Center. Cost: 50 wood. Production time: 2 s. Population: 1. Health 70, move speed 3.2, sight 14. Cannot attack. Builds Houses."
+    "text": "Builder is a unit trained at the Town Center. Cost: 50 wood. Production time: 2 s. Population: 1. Health 70, move speed 3.2, sight 14. Attack: melee, 8 damage, range 2.2, every 1.6 s. Builds Houses."
   },
   {
     "id": "unit_soldier",
     "type": "unit",
     "name": "Soldier",
     "aliases_tr": "asker, askerler, piyade, kılıçlı, savaşçı",
-    "text": "Soldier is a unit trained at the Barracks. Cost: 75 wood. Production time: 2 s. Population: 1. Health 140, move speed 3, sight 18. Attack: melee, 20 damage, range 2.5, every 1.5 s. Strong against Archer: x1.25 damage."
+    "text": "Soldier is a unit trained at the Barracks. Cost: 75 wood. Production time: 2 s. Population: 1. Health 140, move speed 3, sight 18. Attack: melee, 32 damage, range 2.5, every 1.5 s. Strong against Archer: x1.25 damage."
   },
   {
     "id": "unit_archer",
     "type": "unit",
     "name": "Archer",
     "aliases_tr": "okçu, okçular, okcu, menzilli, yay",
-    "text": "Archer is a unit trained at the Barracks. Cost: 75 gold. Production time: 2 s. Population: 1. Health 80, move speed 3.6, sight 20. Attack: ranged, 15 damage, range 10, every 2 s. Weak against Soldier (takes x1.25 damage)."
+    "text": "Archer is a unit trained at the Barracks. Cost: 75 gold. Production time: 2 s. Population: 1. Health 80, move speed 3.6, sight 20. Attack: ranged, 22 damage, range 10, every 2 s. Weak against Soldier (takes x1.25 damage)."
   }
 ]

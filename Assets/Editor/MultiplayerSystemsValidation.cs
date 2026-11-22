@@ -37,7 +37,7 @@ public static class MultiplayerSystemsValidation
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != "Assets/Scenes/MainWorld.unity")
             throw new InvalidOperationException("Open MainWorld before running validation.");
         SessionState.SetBool(RunningKey, true);
-        EditorApplication.EnterPlaymode();
+        MainMenuPlayModeStart.BypassNextPlay(); EditorApplication.EnterPlaymode();
     }
     private static void Check(bool condition, string message)
     {

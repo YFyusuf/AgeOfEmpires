@@ -4,7 +4,7 @@
     "type": "building",
     "name": "Stronghold",
     "aliases_tr": "kale, ana kale, merkez, üs",
-    "text": "Stronghold is a building. Every player starts with one; it cannot be built. Health 1500. Can be upgraded up to level 3 (see Stronghold Level records). Sight 30."
+    "text": "Stronghold is a building. Every player starts with one; it cannot be built. Health 3000. Can be upgraded up to level 3 (see Stronghold Level records). Sight 30."
   },
   {
     "id": "building_town_center",

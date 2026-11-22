@@ -76,6 +76,18 @@ and engages visible enemies nearby. A manual order takes a Soldier out of the pa
 ## rule_win_condition
 title: Victory and defeat (win / lose condition)
 aliases_tr: kazanma, kazanmak, kaybetme, kaybetmek, oyun sonu, yenilgi, zafer, maç sonu
-Buildings have health and can be attacked. A player is defeated when their Stronghold, Town Center
-and Barracks are all destroyed; the other player wins. Destroyed production buildings refund their
-remaining queue. Destroyed Houses remove their population capacity.
+Buildings have health and can be attacked; idle units attack the nearest visible enemy element (unit,
+archer tower or building). A Stronghold is made of one building per level (the main building plus one per upgrade), each
+adding the same amount of health; the parts collapse one by one as it takes damage. A player is defeated
+when their Stronghold falls, i.e. when every building of its current level is destroyed; the other player
+wins. Destroyed production buildings refund their remaining queue. Destroyed Houses remove their
+population capacity.
+
+## rule_archer_towers
+title: Archer towers (garrison)
+aliases_tr: okçu kulesi, okcu kulesi, kule, garnizon, savunma kulesi
+Idle Archers automatically go into archer towers on the Stronghold's inner fence line; each tower holds
+three Archers and a new tower is raised when all towers are full, so more Archers means more towers. Archers
+inside a tower shoot farther than in the field and cannot be hit directly: attacks hit the tower. A tower's health
+is the sum of the health of the Archers inside it, and the tower is destroyed when they all die. A direct
+order to an Archer brings it out of its tower.

@@ -33,7 +33,7 @@ public static class ArmyDemoValidation
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path != "Assets/Scenes/MainWorld.unity") throw new InvalidOperationException("Open MainWorld.");
-        SessionState.SetBool(Key, true); EditorApplication.EnterPlaymode();
+        SessionState.SetBool(Key, true); MainMenuPlayModeStart.BypassNextPlay(); EditorApplication.EnterPlaymode();
     }
     private static void Tick()
     {
@@ -110,7 +110,7 @@ public static class ArmyDemoValidation
         Check(counts.Workers == 3 && counts.Builders == 2 && counts.Soldiers == 1 && counts.Archers == 1 && counts.Total == 7,
             "Initial army census is exactly 3 Worker, 2 Builder, 1 Soldier, 1 Archer");
         Check(UnitRoster.Capture(runner, other).Soldiers == 1 && counts.Total == 7, "Visible or hidden foreign-owned units are excluded from the local census");
-        Check(Labels(army).Any(label => label.text == "Toplam Nüfus: 7 / 10"), "Army footer reads the real network population 7 / 10");
+        Check(Labels(army).Any(label => label.text == "Population: 7 / 10"), "Army footer reads the real network population 7 / 10");
         Check(!Overlaps(army.GetComponent<RectTransform>(), resources.GetComponent<RectTransform>()), "Resource and army panels do not overlap");
         canvas.Find("Toggle resources").GetComponent<Button>().onClick.Invoke();
         Check(!resources.activeSelf && army.activeSelf, "Closing resources does not close the army panel");
@@ -124,7 +124,7 @@ public static class ArmyDemoValidation
         Check(UnitRoster.Capture(runner, owner).Total == 7, "Own units remain counted when their fog visuals are hidden");
         ownUnit.SetVisible(true);
         economy.TryReservePopulation(); RefreshArmy(hud);
-        Check(UnitRoster.Capture(runner, owner).Total == 7 && Labels(army).Any(label => label.text == "Toplam Nüfus: 8 / 10"),
+        Check(UnitRoster.Capture(runner, owner).Total == 7 && Labels(army).Any(label => label.text == "Population: 8 / 10"),
             "A population reservation changes only the footer, not living type counts");
         economy.ReleasePopulation();
         DemoSessionControls controls = launcher.GetComponent<DemoSessionControls>();
@@ -199,7 +199,7 @@ public static class ArmyDemoValidation
         NetworkObject house = Spawn(Prefab("Assets/Prefabs/MultiplayerBuildings/NetworkHouse.prefab"), Ground(center + new Vector3(-20,0,-24)), owner);
         house.GetComponent<Building>().constructionStarted = true; house.GetComponent<Building>().CompleteConstruction();
         yield return Wait(0.4f);
-        Check(economy.PopulationCapacity == 55 && Labels(army).Any(label => label.text == "Toplam Nüfus: 17 / 55"), "House completion still adds +5 capacity and refreshes the army footer");
+        Check(economy.PopulationCapacity == 55 && Labels(army).Any(label => label.text == "Population: 17 / 55"), "House completion still adds +5 capacity and refreshes the army footer");
         StrongholdLevelController level = home.GetComponent<StrongholdLevelController>(); level.TryGetNextUpgradeCost(out ResourceCost upgradeCost);
         int upgradeWood = economy.Wood, upgradeStone = economy.Stone;
         DemoMode.SetEditorEnabled(false);

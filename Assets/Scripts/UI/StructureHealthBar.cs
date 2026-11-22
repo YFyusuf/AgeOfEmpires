@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // World-space health bar for buildings, built at runtime (no prefab wiring needed).
-// Hidden while the building is at full health; respects fog of war via FogEntity.
+// Always visible (with "current / max" text) so building health can be read at a glance; respects fog of war via FogEntity.
 [RequireComponent(typeof(UnitHealth))]
 public sealed class StructureHealthBar : MonoBehaviour
 {
@@ -13,6 +13,7 @@ public sealed class StructureHealthBar : MonoBehaviour
     private Canvas canvas;
     private RectTransform fill;
     private Image fillImage;
+    private Text valueText;
     private Camera viewCamera;
 
     private void Awake() => health = GetComponent<UnitHealth>();
@@ -44,6 +45,7 @@ public sealed class StructureHealthBar : MonoBehaviour
         fillImage = CreateImage(root.transform, "Fill", Color.green);
         fill = fillImage.rectTransform;
         Stretch(fill);
+        valueText = CreateText(root.transform);
         fill.pivot = new Vector2(0f, 0.5f);
     }
 
@@ -55,6 +57,27 @@ public sealed class StructureHealthBar : MonoBehaviour
         image.color = color;
         image.raycastTarget = false;
         return image;
+    }
+
+    private static Text CreateText(Transform parent)
+    {
+        GameObject go = new GameObject("Value", typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        Text text = go.GetComponent<Text>();
+        text.font = UnityEngine.Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = 32;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.sizeDelta = new Vector2(400f, 40f);
+        rect.anchoredPosition = new Vector2(0f, 0.05f);
+        rect.localScale = Vector3.one * 0.02f;
+        return text;
     }
 
     private static void Stretch(RectTransform rect)
@@ -70,7 +93,7 @@ public sealed class StructureHealthBar : MonoBehaviour
         float percent = maximum > 0 ? Mathf.Clamp01((float)current / maximum) : 0f;
         fill.anchorMax = new Vector2(percent, 1f);
         fillImage.color = percent > 0.6f ? Color.green : percent > 0.3f ? Color.yellow : Color.red;
-        canvas.gameObject.SetActive(percent < 0.999f);
+        valueText.text = $"{current} / {maximum}";
     }
 
     private void LateUpdate()

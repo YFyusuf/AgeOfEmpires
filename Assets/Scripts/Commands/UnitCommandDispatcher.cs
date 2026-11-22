@@ -65,19 +65,21 @@ public class UnitCommandDispatcher : MonoBehaviour
         UnitCombat combat =
             unit.GetComponent<UnitCombat>();
 
+        RangedCombat ranged =
+            unit.GetComponent<RangedCombat>();
+
         UnitTeam myTeam =
             unit.GetComponent<UnitTeam>();
 
         IUnitCommand command = null;
 
         if (target != null &&
-            combat != null &&
+            (combat != null || ranged != null) &&
             myTeam != null &&
             myTeam.IsEnemy(target.GetComponent<UnitTeam>()))
         {
             command = new AttackCommand(
                 movement,
-                combat,
                 target
             );
         }

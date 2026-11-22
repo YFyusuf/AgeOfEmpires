@@ -1,7 +1,6 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class PauseMenuController : MonoBehaviour
 {
@@ -17,6 +16,10 @@ public class PauseMenuController : MonoBehaviour
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
+            // ESC first cancels building placement / spawn-point selection (handled in their LateUpdate).
+            if (!isPaused && ((RTSBuildingController.Instance != null && RTSBuildingController.Instance.IsBuildModeActive) ||
+                (SpawnLocationSelectionController.Instance != null && SpawnLocationSelectionController.Instance.IsSelectingLocation)))
+                return;
             if (!isPaused)
             {
                 PauseGame();
@@ -62,8 +65,7 @@ public class PauseMenuController : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu");
+        MatchExit.ReturnToMainMenu(); // also shuts the Fusion session down
     }
 
     private void OnDestroy()

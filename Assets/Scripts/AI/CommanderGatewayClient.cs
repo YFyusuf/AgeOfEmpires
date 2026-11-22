@@ -23,7 +23,10 @@ public static class CommanderGatewayClient
         string key = ReadKey();
         if (key == null)
         {
-            done(Failure(request.request_id, "SERVICE_KEY_MISSING", "AI servisi başlatılmamış (ai/commander/start_commander.bat)."));
+            CommanderServiceLauncher.Retry();
+            done(Failure(request.request_id, "SERVICE_KEY_MISSING", CommanderServiceLauncher.State == CommanderServiceLauncher.ServiceState.Starting
+                ? "The AI service is still starting (the model is warming up). Try again in a moment."
+                : "The AI service is not running. " + CommanderServiceLauncher.Detail));
             yield break;
         }
         using UnityWebRequest web = Post("/v1/ask", JsonUtility.ToJson(request), key);
@@ -33,7 +36,7 @@ public static class CommanderGatewayClient
             AiAskResponse response = null;
             try { response = JsonUtility.FromJson<AiAskResponse>(web.downloadHandler.text); }
             catch (Exception exception) { Debug.LogException(exception); }
-            done(response ?? Failure(request.request_id, "BAD_RESPONSE", "AI yanıtı okunamadı."));
+            done(response ?? Failure(request.request_id, "BAD_RESPONSE", "Could not read the AI response."));
             yield break;
         }
         string code = web.responseCode switch
@@ -44,12 +47,15 @@ public static class CommanderGatewayClient
             _ => $"HTTP_{web.responseCode}"
         };
         Debug.LogWarning($"AI gateway request failed: {code} {web.error} {web.downloadHandler?.text}");
+        if (code == "SERVICE_UNAVAILABLE") CommanderServiceLauncher.Retry();
         done(Failure(request.request_id, code, code switch
         {
-            "SERVICE_UNAVAILABLE" => "AI servisine ulaşılamadı. ai/commander/start_commander.bat çalışıyor mu?",
-            "TIMEOUT" => "AI yanıtı zaman aşımına uğradı (30 sn).",
-            "UNAUTHORIZED" => "AI servis anahtarı eşleşmedi; servisi yeniden başlatın.",
-            _ => "AI isteği başarısız oldu."
+            "SERVICE_UNAVAILABLE" => CommanderServiceLauncher.State == CommanderServiceLauncher.ServiceState.Starting
+                ? "The AI service is still starting (the model is warming up). Try again in a moment."
+                : "Cannot reach the AI service; trying to start it again.",
+            "TIMEOUT" => "The AI response timed out (30 s).",
+            "UNAUTHORIZED" => "AI service key mismatch; restart the service.",
+            _ => "The AI request failed."
         }));
     }
 

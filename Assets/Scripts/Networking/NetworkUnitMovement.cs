@@ -25,7 +25,41 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         return Mathf.Abs(delta.x) <= extents.x && Mathf.Abs(delta.z) <= extents.y;
     }
     private void ManualOrder()
-    { patrolHome = null; manualOverrideUntil = Time.time + 20f; }
+    {
+        patrolHome = null; manualOverrideUntil = Time.time + 20f;
+        ManualOrderIssued?.Invoke(this); // e.g. a garrisoned archer leaves its tower before the order runs
+    }
+    // Raised on the Host whenever the owner gives this unit a direct order.
+    public event System.Action<NetworkUnitMovement> ManualOrderIssued;
+
+    // Host: the unit sits inside a building (archer tower). Its NavMeshAgent is switched off while inside.
+    public bool IsSheltered { get; private set; }
+    public void EnterShelter(Vector3 seat)
+    {
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority || IsSheltered) return;
+        GetComponent<AttackTarget>()?.CancelAttack();
+        GetComponent<RangedCombat>()?.CancelAttack();
+        movement.Stop();
+        agent.enabled = false;
+        Teleport(seat);
+        IsSheltered = true;
+    }
+    public void LeaveShelter(Vector3 exit)
+    {
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority || !IsSheltered) return;
+        IsSheltered = false;
+        Vector3 ground = NavMesh.SamplePosition(exit, out NavMeshHit hit, 6f, NavMesh.AllAreas) ? hit.position : exit;
+        Teleport(ground);
+        agent.enabled = true;
+        agent.Warp(ground);
+    }
+    // NetworkTransform interpolation would undo a plain transform write; Teleport networks the jump.
+    private void Teleport(Vector3 position)
+    {
+        NetworkTransform networkTransform = GetComponent<NetworkTransform>();
+        if (networkTransform != null) networkTransform.Teleport(position);
+        else transform.position = position;
+    }
     private UnitMovement movement;
     private NavMeshAgent agent;
     public override void Spawned()
@@ -42,51 +76,78 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
     }
     public void RequestHouse(Vector3 position)
     {
-        if (Object == null || !Object.IsValid || !Object.HasInputAuthority || GetComponent<BuildingConstruction>() == null) return;
-        RPC_RequestHouse(position);
-    }
-    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
-    private void RPC_RequestHouse(Vector3 position)
-    {
-        string error = TryStartHouseOnHost(position);
-        if (!string.IsNullOrEmpty(error)) RPC_BuildFailure(error);
+        BuildingCatalog catalog = BuildingCatalog.Instance;
+        RTSBuildingController controller = FindFirstObjectByType<RTSBuildingController>();
+        int index = catalog != null && controller != null ? catalog.IndexOf(controller.NetworkHousePrefab) : -1;
+        RequestBuild(Mathf.Max(0, index), position);
     }
 
-    // Host-side House placement shared by the player's RPC and approved AI plans (same checks, same path).
-    // Returns null on success, otherwise the failure reason.
+    // Owner -> Host: place catalog building 'option' (BuildingCatalog order) at 'position'.
+    public void RequestBuild(int option, Vector3 position)
+    {
+        if (Object == null || !Object.IsValid || !Object.HasInputAuthority || GetComponent<BuildingConstruction>() == null) return;
+        RPC_RequestBuild(option, position);
+    }
+
+    [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+    private void RPC_RequestBuild(int option, Vector3 position)
+    {
+        string error = TryStartBuildOnHost(option, position);
+        if (!string.IsNullOrEmpty(error)) RPC_BuildFailure(error);
+        else ManualOrder();
+    }
+
+    // Host-side House placement used by approved AI Commander plans (same checks, same path as players).
     public string TryStartHouseOnHost(Vector3 position)
     {
-        if (Object == null || !Object.IsValid || !Object.HasStateAuthority) return "Host authority required.";
         RTSBuildingController controller = FindFirstObjectByType<RTSBuildingController>();
+        if (controller == null || controller.NetworkHousePrefab == null) return "Network House prefab is missing.";
+        return TryStartStructureOnHost(controller.NetworkHousePrefab, position, "House");
+    }
+
+    public string TryStartBuildOnHost(int option, Vector3 position)
+    {
+        BuildingCatalog.Option entry = BuildingCatalog.Instance != null ? BuildingCatalog.Instance.Get(option) : null;
+        if (entry == null || entry.prefab == null) return "Unknown building.";
+        return TryStartStructureOnHost(entry.prefab, position, entry.displayName);
+    }
+
+    // Shared Host-side placement for every building a Builder can make: visibility, distance, free footprint,
+    // reachable site, payment (refunded on any later failure), spawn, then the builder walks there.
+    // Returns null on success, otherwise the failure reason.
+    public string TryStartStructureOnHost(NetworkObject prefab, Vector3 position, string label)
+    {
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority) return "Host authority required.";
         BuildingConstruction builder = GetComponent<BuildingConstruction>();
-        if (controller == null || builder == null || !NetworkSpawnPosition.IsFinite(position)) return "Invalid House request.";
-        NetworkObject prefab = controller.NetworkHousePrefab;
-        if (prefab == null) return "Network House prefab is missing.";
+        Building settings = prefab != null ? prefab.GetComponent<Building>() : null;
+        if (builder == null || settings == null || !NetworkSpawnPosition.IsFinite(position)) return $"Invalid {label} request.";
         if (!RTSFogOfWar.CanSee(Runner, Object.InputAuthority, position))
-            return "Choose a visible House location.";
-        if ((position - transform.position).sqrMagnitude > 1600f ||
-            !NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ||
-            !NetworkSpawnPosition.IsClear(hit.position, prefab))
-            return "Invalid House location.";
-        Building settings = prefab.GetComponent<Building>();
+            return $"Choose a visible {label} location.";
+        if ((position - transform.position).sqrMagnitude > 1600f)
+            return "Too far from the Builder. Place it closer.";
+        if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ||
+            !NetworkSpawnPosition.IsClear(hit.position, prefab) ||
+            BaseFenceController.OverlapsBuilding(hit.position, settings.footprintHalfSize, BaseFenceController.BuildingFootprints()))
+            return $"{label} does not fit there. Choose an open spot.";
         NetworkPlayerEconomy economy = NetworkPlayerEconomy.Find(Runner, Object.InputAuthority);
-        if (settings == null || economy == null) return "Player economy is not ready.";
-        if (!economy.TrySpendResources(ResourceCost.FromSingle(settings.costType, settings.buildCost)))
-            return "Not enough resources!";
+        if (economy == null) return "Player economy is not ready.";
+        ResourceCost cost = settings.Cost;
+        if (!economy.TrySpendResources(cost))
+            return $"Not enough resources! {label} costs {UiFactory.CostText(cost)}.";
         NavMeshPath path = new NavMeshPath();
         if (!NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path) ||
             path.status != NavMeshPathStatus.PathComplete)
         {
-            economy.TryAddResource(settings.costType, settings.buildCost);
-            return "Builder cannot reach the House location.";
+            economy.RefundResources(cost);
+            return $"Builder cannot reach the {label} location.";
         }
-        NetworkObject house = null;
+        NetworkObject structure = null;
         try
         {
-            house = Runner.Spawn(prefab, hit.position, Quaternion.identity, Object.InputAuthority);
-            if (house != null)
+            structure = Runner.Spawn(prefab, hit.position, Quaternion.identity, Object.InputAuthority);
+            if (structure != null)
             {
-                Building building = house.GetComponent<Building>();
+                Building building = structure.GetComponent<Building>();
                 building.constructionStarted = true;
                 new BuildCommand(builder, building).Execute();
             }
@@ -94,13 +155,13 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         catch (System.Exception exception)
         {
             Debug.LogException(exception, this);
-            if (house != null) Runner.Despawn(house);
-            house = null;
+            if (structure != null) Runner.Despawn(structure);
+            structure = null;
         }
-        if (house == null)
+        if (structure == null)
         {
-            economy.TryAddResource(settings.costType, settings.buildCost);
-            return "House spawn failed. Resources refunded.";
+            economy.RefundResources(cost);
+            return $"{label} spawn failed. Resources refunded.";
         }
         return null;
     }
@@ -114,6 +175,26 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         agent = GetComponent<NavMeshAgent>();
         // Fusion sets the spawn transform after Awake; prevent premature snapping.
         agent.enabled = false;
+    }
+
+    // ---------------- Host-side orders (computer opponent) ----------------
+    // Same effects as the owner's RPCs, issued directly on the Host.
+    public void HostMove(Vector3 destination) { if (Object != null && Object.IsValid && Object.HasStateAuthority) ApplyMove(destination); }
+
+    public bool HostAttack(UnitHealth target)
+    {
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority || target == null) return false;
+        NetworkObject enemy = target.GetComponent<NetworkObject>();
+        return enemy != null && enemy.IsValid && ApplyAttack(enemy);
+    }
+
+    public bool HostGather(ResourceNode node)
+    {
+        ResourceGathering gathering = GetComponent<ResourceGathering>();
+        if (Object == null || !Object.IsValid || !Object.HasStateAuthority || gathering == null || node == null || !node.CanGather) return false;
+        GetComponent<AttackTarget>()?.CancelAttack();
+        new GatherCommand(gathering, node).Execute();
+        return true;
     }
 
     public void RequestGather(ResourceNode target)
@@ -148,15 +229,21 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
     private void RPC_RequestAttack(NetworkId targetId)
     {
         if (!Object.HasStateAuthority || !Runner.TryFindObject(targetId, out NetworkObject enemy)) return;
+        ApplyAttack(enemy);
+    }
+
+    private bool ApplyAttack(NetworkObject enemy)
+    {
         UnitHealth health = enemy.GetComponent<UnitHealth>();
         UnitTeam team = GetComponent<UnitTeam>();
-        UnitCombat combat = GetComponent<UnitCombat>();
-        if (health == null || health.CurrentHealth <= 0 || team == null || combat == null ||
-            !team.IsEnemy(enemy.GetComponent<UnitTeam>()) || !RTSFogOfWar.CanSee(gameObject, enemy.gameObject)) return;
+        bool canAttack = GetComponent<UnitCombat>() != null || GetComponent<RangedCombat>() != null;
+        if (health == null || health.CurrentHealth <= 0 || team == null || !canAttack ||
+            !team.IsEnemy(enemy.GetComponent<UnitTeam>()) || !RTSFogOfWar.CanSee(gameObject, enemy.gameObject)) return false;
         ManualOrder();
         GetComponent<ResourceGathering>()?.CancelGathering();
         GetComponent<BuildingConstruction>()?.CancelConstruction();
-        new AttackCommand(movement, combat, health).Execute();
+        new AttackCommand(movement, health).Execute();
+        return true;
     }
 
     public void RequestMove(Vector3 destination)
@@ -168,14 +255,14 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
             return;
         }
 
-        // Host kendi birimini doğrudan hareket ettirebilir.
+        // The Host moves its own units directly.
         if (Object.HasStateAuthority)
         {
             ApplyMove(destination);
             return;
         }
 
-        // Client hareket isteğini Host'a gönderir.
+        // A Client sends the move request to the Host.
         RPC_RequestMove(destination);
     }
 
@@ -190,7 +277,7 @@ public sealed class NetworkUnitMovement : NetworkBehaviour
         if (!Object.HasStateAuthority || movement == null || !NetworkSpawnPosition.IsFinite(destination))
             return;
 
-        // Host hedefin geçerli bir NavMesh noktası olduğunu doğrular.
+        // The Host checks that the destination is a valid NavMesh point.
         if (!NavMesh.SamplePosition(
                 destination,
                 out NavMeshHit hit,

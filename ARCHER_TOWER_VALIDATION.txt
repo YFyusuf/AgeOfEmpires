@@ -1,0 +1,21 @@
+PASS Demo spawns put each unit type in its own block (no mixing)
+PASS Fusion Single session started
+PASS Level 1 Stronghold = one building worth of health
+PASS Level 3 Stronghold = three buildings, each adds the same health (3000)
+PASS Losing one building's worth of health collapses the Level 3 building first
+PASS Second collapse removes the Level 2 building; the Stronghold still stands
+PASS Idle archers walk to archer towers and enter them
+PASS 4 archers -> 2 towers (3 per tower): the tower count follows the archer count
+PASS Archers inside a tower are hidden and their NavMeshAgent is off
+PASS Archers inside a tower get extra range
+PASS Sheltered archers really sit inside their tower (networked teleport)
+PASS Tower health = sum of the archers inside (240)
+PASS Attacking a garrisoned archer targets its tower instead
+PASS Tower damage is taken by the archers inside (first archer dies, the rest spills over)
+PASS A direct move order brings an archer out of its tower
+PASS An idle soldier automatically attacks the nearest enemy element (a tower here)
+PASS Archers inside a tower shoot nearby enemies
+PASS A tower whose archers all die is destroyed
+PASS No defeat while the Stronghold still stands
+PASS The Stronghold is destroyed together with its last building
+PASS Losing the Stronghold defeats its owner

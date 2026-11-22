@@ -88,13 +88,14 @@ public sealed class DemoSessionControls : MonoBehaviour
         List<Bounds> fenceBounds = new();
         home.GetComponent<BaseFenceController>()?.CollectSegmentBounds(fenceBounds);
         bool stopped = false;
+        SpawnClusterLayout layout = new SpawnClusterLayout(counts); // one block per unit type
         for (int type = 0; type < 4 && !stopped; type++) for (int i = 0; i < counts[type]; i++)
         {
             if (!CanUse || economy == null || !economy.Object.IsValid || home == null || !home.IsValid || Terrain.activeTerrain == null || !Runner.ActivePlayers.Contains(target))
             { stopped = true; break; }
             NetworkObject prefab = spawner.GetUnitPrefab((RTSUnitKind)type);
             Vector3 center = home.transform.position;
-            Vector3 desired = center + new Vector3((attempted % 7 - 3) * 2.5f, 0, -14f - attempted / 7 * 2.5f);
+            Vector3 desired = layout.Position(center, type, i);
             attempted++;
             bool clear = NetworkSpawnPosition.TryFindNearBase(prefab, desired, center, Terrain.activeTerrain, occupied, out Vector3 position,
                 point => !BaseFenceController.OverlapsBuilding(point, Vector2.one, buildingBounds) &&

@@ -25,6 +25,8 @@ GameObject:
   - component: {fileID: 722173313234291490}
   - component: {fileID: 2423196916503190731}
   - component: {fileID: 7150066244977440195}
+  - component: {fileID: 613865146491903949}
+  - component: {fileID: 8220458555314535780}
   m_Layer: 0
   m_Name: NetworkStronghold
   m_TagString: Untagged
@@ -88,6 +90,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
   _Health: 0
+  _MaxHealth: 0
 --- !u!114 &208662208194925167
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,7 +116,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acf0709a43ef4ec40acd5f0c171ca771, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitHealth
-  maxHealth: 1500
+  maxHealth: 3000
 --- !u!114 &273376209266954832
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,6 +311,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FogEntity
   sightRadius: 30
+--- !u!114 &613865146491903949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7966654054631851402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 169bad5cdcf717f4fb1dd5446a52d28c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StrongholdSegmentHealth
+--- !u!114 &8220458555314535780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7966654054631851402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d39b0e9d65ac8640b4220da6f564ef6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArcherGarrisonController
+  towerPrefab: {fileID: 7724087634707705416, guid: 8cd08fba1ecc68d4d8988db08695d4dd, type: 3}
+  garrisonUnit: {fileID: 11400000, guid: d01c9f7adf64acb459e82a5406653586, type: 2}
+  reconcileInterval: 1
+  admitDistance: 2.5
+  travelTimeout: 45
+  towerHalfSize: 2.6
 --- !u!1001 &2506983270349149693
 PrefabInstance:
   m_ObjectHideFlags: 0

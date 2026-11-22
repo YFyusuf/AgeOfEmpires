@@ -6,7 +6,7 @@ public sealed class MatchOutcomeScreen : MonoBehaviour
 {
     private static MatchOutcomeScreen instance;
 
-    public static void Show(bool defeated)
+    public static void Show(bool defeated, string reason)
     {
         if (instance != null) return;
         GameObject root = new GameObject("Match Outcome", typeof(RectTransform), typeof(Canvas),
@@ -26,11 +26,29 @@ public sealed class MatchOutcomeScreen : MonoBehaviour
         rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero;
 
         Font font = UnityEngine.Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        AddLabel(root.transform, font, defeated ? "YENİLGİ" : "ZAFER", 96,
+        AddLabel(root.transform, font, defeated ? "DEFEAT" : "VICTORY", 96,
             defeated ? new Color(0.93f, 0.42f, 0.36f) : new Color(0.95f, 0.78f, 0.3f), 40f);
-        AddLabel(root.transform, font, defeated
-            ? "Kale, Şehir Merkezi ve Kışla yıkıldı."
-            : "Rakibin Kale, Şehir Merkezi ve Kışlası yıkıldı.", 30, new Color(0.89f, 0.94f, 1f), -50f);
+        AddLabel(root.transform, font, reason, 30, new Color(0.89f, 0.94f, 1f), -50f);
+        AddMainMenuButton(root.transform, font);
+    }
+
+    private static void AddMainMenuButton(Transform parent, Font font)
+    {
+        GameObject go = new GameObject("Main Menu Button", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(320, 70);
+        rect.anchoredPosition = new Vector2(0, -170f);
+        Image background = go.GetComponent<Image>();
+        background.color = new Color(0.16f, 0.22f, 0.3f, 0.95f);
+        Button button = go.GetComponent<Button>();
+        button.targetGraphic = background;
+        button.onClick.AddListener(() =>
+        {
+            button.interactable = false; // one click is enough; shutdown is async
+            MatchExit.ReturnToMainMenu();
+        });
+        AddLabel(go.transform, font, "MAIN MENU", 34, Color.white, 0f);
     }
 
     private static void AddLabel(Transform parent, Font font, string value, int size, Color color, float y)

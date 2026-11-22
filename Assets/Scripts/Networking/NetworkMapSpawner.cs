@@ -23,6 +23,10 @@ public sealed class NetworkMapSpawner : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float goldShareOfRocks = 0.35f;
     [SerializeField, Range(0f, 1f)] private float foodShareOfTrees = 0.2f;
 
+    [Header("Amount")]
+    [Tooltip("Multiplies the TreeSpawner/RockSpawner counts for network matches. Resources never spawn inside a base.")]
+    [SerializeField, Range(1f, 3f)] private float resourceAmountMultiplier = 1.5f;
+
     [Header("Performance")]
     [SerializeField, Min(1)]
     private int spawnsPerFrame = 10;
@@ -68,8 +72,7 @@ public sealed class NetworkMapSpawner : MonoBehaviour
         {
             int playerCount = 0;
 
-            foreach (PlayerRef player in runner.ActivePlayers)
-                playerCount++;
+            playerCount = MatchPlayers.Count(runner);
 
             if (playerCount < 2)
                 return;
@@ -166,7 +169,7 @@ public sealed class NetworkMapSpawner : MonoBehaviour
 
     private void GenerateTrees(System.Random random)
     {
-        int count = Mathf.Max(0, treeSpawner.treeCount);
+        int count = Mathf.Max(0, Mathf.RoundToInt(treeSpawner.treeCount * resourceAmountMultiplier));
         int attempts = 0;
         int maxAttempts = Mathf.Max(200, count * 40);
         int placed = 0;
@@ -209,7 +212,7 @@ public sealed class NetworkMapSpawner : MonoBehaviour
 
     private void GenerateRocks(System.Random random)
     {
-        int count = Mathf.Max(0, rockSpawner.rockCount);
+        int count = Mathf.Max(0, Mathf.RoundToInt(rockSpawner.rockCount * resourceAmountMultiplier));
         int attempts = 0;
         int maxAttempts = Mathf.Max(500, count * 40);
         int placed = 0;

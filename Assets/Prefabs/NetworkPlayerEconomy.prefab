@@ -8,8 +8,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 551161139431015615}
   - component: {fileID: 8242068108932528230}
+  - component: {fileID: 551161139431015615}
   - component: {fileID: 238712879976867494}
   - component: {fileID: 4166223790075844591}
   - component: {fileID: 6482032146912567860}
@@ -35,6 +35,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &551161139431015615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5775828019298447563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2083251f2e7a49af8d3025ef205a9547, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AiCommanderBridge
 --- !u!114 &238712879976867494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67,9 +79,9 @@ MonoBehaviour:
   Flags: 262146
   NestedObjects: []
   NetworkedBehaviours:
+  - {fileID: 551161139431015615}
   - {fileID: 238712879976867494}
   - {fileID: 6482032146912567860}
-  - {fileID: 551161139431015615}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &6482032146912567860
 MonoBehaviour:
@@ -94,15 +106,3 @@ MonoBehaviour:
   _Food: 2000
   _Population: 0
   _PopulationCapacity: 10
---- !u!114 &551161139431015615
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5775828019298447563}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2083251f2e7a49af8d3025ef205a9547, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AiCommanderBridge

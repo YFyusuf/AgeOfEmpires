@@ -13,8 +13,10 @@ public class SwordAttackAnimation : MonoBehaviour
 
     public void PlayAttack()
     {
-        if (!isSwinging)
-            StartCoroutine(Swing());
+        if (isSwinging)
+            return;
+        StartCoroutine(Swing());
+        GameAudio.Play(GameSound.SwordHit, transform.position, gameObject);
     }
 
     private IEnumerator Swing()

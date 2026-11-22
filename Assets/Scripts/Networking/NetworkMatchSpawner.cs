@@ -63,7 +63,8 @@ public sealed class NetworkMatchSpawner : MonoBehaviour
         PlayerRef hostPlayer = runner.LocalPlayer;
         PlayerRef clientPlayer = PlayerRef.None;
 
-        foreach (PlayerRef player in runner.ActivePlayers)
+        // The second participant is the connected Client, or the computer opponent in a vs-AI game.
+        foreach (PlayerRef player in MatchPlayers.All(runner))
         {
             if (player != hostPlayer)
             {

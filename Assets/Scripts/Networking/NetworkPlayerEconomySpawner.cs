@@ -27,7 +27,7 @@ public sealed class NetworkPlayerEconomySpawner : MonoBehaviour
             return;
         }
 
-        foreach (PlayerRef player in runner.ActivePlayers)
+        foreach (PlayerRef player in MatchPlayers.All(runner))
         {
             if (playerEconomies.TryGetValue(
                     player,

@@ -276,7 +276,7 @@ public class ResourceManager : MonoBehaviour
 
         GUI.Label(
             new Rect(16f, 16f, 240f, 52f),
-            $"Nüfus: {displayedPopulation}/{displayedCapacity}",
+            $"Population: {displayedPopulation}/{displayedCapacity}",
             populationStyle
         );
     }

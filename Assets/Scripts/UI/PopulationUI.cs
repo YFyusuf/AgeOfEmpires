@@ -15,7 +15,7 @@ public class PopulationUI : MonoBehaviour
             return;
 
         populationText.text =
-            $"Nüfus: {ResourceManager.Instance.population}/" +
+            $"Population: {ResourceManager.Instance.population}/" +
             $"{ResourceManager.Instance.populationCapacity}";
     }
 }

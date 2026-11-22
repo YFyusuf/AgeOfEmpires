@@ -13,6 +13,7 @@ public sealed class FogEntity : MonoBehaviour
     private Canvas[] canvases;
     private bool[] canvasEnabled;
     private bool hidden;
+    private bool concealed; // e.g. garrisoned inside a tower: never drawn, independent of fog
     private UnitHealth health;
     private Building building;
     private BaseExpansionController expansion;
@@ -38,7 +39,7 @@ public sealed class FogEntity : MonoBehaviour
         RefreshVisuals();
     }
     private void OnEnable() { Instances.Add(this); if (IsStructure) NotifyStructureChanged(); }
-    private void OnDisable() { Instances.Remove(this); if (IsStructure) NotifyStructureChanged(); SetVisible(true); }
+    private void OnDisable() { Instances.Remove(this); if (IsStructure) NotifyStructureChanged(); concealed = false; SetVisible(true); }
     public void RefreshVisuals()
     {
         if (canvases != null) for (int i = 0; i < canvases.Length; i++)
@@ -50,10 +51,13 @@ public sealed class FogEntity : MonoBehaviour
         ApplyVisibility();
     }
     public void SetVisible(bool visible) { hidden = !visible; ApplyVisibility(); }
+    public bool IsConcealed => concealed;
+    public void SetConcealed(bool value) { if (concealed == value) return; concealed = value; ApplyVisibility(); }
     private void ApplyVisibility()
     {
-        if (visuals != null) foreach (Renderer visual in visuals) if (visual != null) visual.forceRenderingOff = hidden;
+        bool invisible = hidden || concealed;
+        if (visuals != null) foreach (Renderer visual in visuals) if (visual != null) visual.forceRenderingOff = invisible;
         if (canvases != null) for (int i = 0; i < canvases.Length; i++)
-            if (canvases[i] != null) canvases[i].enabled = !hidden && canvasEnabled[i];
+            if (canvases[i] != null) canvases[i].enabled = !invisible && canvasEnabled[i];
     }
 }

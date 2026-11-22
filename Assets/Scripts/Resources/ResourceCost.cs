@@ -30,6 +30,9 @@ public struct ResourceCost
         this.food = food;
     }
 
+    public ResourceCost Plus(ResourceCost other) =>
+        new ResourceCost(wood + other.wood, stone + other.stone, gold + other.gold, food + other.food);
+
     public static ResourceCost FromSingle(
         ResourceType type,
         int amount)

@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // AI Strategic Commander chat panel (runtime-built uGUI, same style as RTSPlayerHUD).
-// F1 or the "AI KOMUTAN" button toggles it. Plain answers have no buttons; a currently executable plan is
-// shown as a card with cost, reasons, confidence and [Onayla] [Reddet] [Neden?].
+// F1 or the "AI COMMANDER" button toggles it. Plain answers have no buttons; a currently executable plan is
+// shown as a card with cost, reasons, confidence and [Approve] [Reject] [Why?].
 public sealed class AiCommanderPanel : MonoBehaviour
 {
     private const float ClientTimeoutSeconds = 40f;
@@ -40,16 +40,16 @@ public sealed class AiCommanderPanel : MonoBehaviour
         hud = owner;
         font = UnityEngine.Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-        GameObject toggle = hud.Panel(canvas, "Toggle AI", new Vector2(0, 0.5f), new Vector2(140, 350), new Vector2(160, 36), new Vector2(0, 0.5f));
+        GameObject toggle = hud.Panel(canvas, "Toggle AI", new Vector2(0, 0.5f), new Vector2(24, 110), new Vector2(190, 36), new Vector2(0, 0.5f));
         Button toggleButton = toggle.AddComponent<Button>();
         toggleButton.targetGraphic = toggle.GetComponent<Image>();
         toggleButton.onClick.AddListener(Toggle);
-        Text toggleLabel = hud.Label(toggle.transform, "AI KOMUTAN (F1)", Vector2.zero, new Vector2(160, 36), 14, Ink);
+        Text toggleLabel = hud.Label(toggle.transform, "AI COMMANDER (F1)", Vector2.zero, new Vector2(190, 36), 14, Ink);
         toggleLabel.alignment = TextAnchor.MiddleCenter;
 
         panel = hud.Panel(canvas, "AI Commander", Vector2.zero, new Vector2(24, 24), new Vector2(480, 600), Vector2.zero);
-        hud.Label(panel.transform, "AI STRATEJİK KOMUTAN", new Vector2(16, -12), new Vector2(300, 24), 15, Muted);
-        status = hud.Label(panel.transform, "Bağlanıyor…", new Vector2(250, -12), new Vector2(214, 24), 13, Muted);
+        hud.Label(panel.transform, "AI STRATEGIC COMMANDER", new Vector2(16, -12), new Vector2(300, 24), 15, Muted);
+        status = hud.Label(panel.transform, "Connecting…", new Vector2(250, -12), new Vector2(214, 24), 13, Muted);
         status.alignment = TextAnchor.MiddleRight;
 
         GameObject viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
@@ -76,8 +76,8 @@ public sealed class AiCommanderPanel : MonoBehaviour
 
         BuildInputRow();
         panel.SetActive(false);
-        AddBlock(new Color(1, 1, 1, 0.05f), "Merhaba! Ordun, ekonomin ya da stratejin hakkında soru sor.\n" +
-                 "Örnek: \"Kaç askerim var?\", \"Nasıl gelişmeliyim?\", \"Okçulara karşı ne iyi?\"", Muted);
+        AddBlock(new Color(1, 1, 1, 0.05f), "Hi! Ask about your army, economy or strategy.\n" +
+                 "Examples: \"How many soldiers do I have?\", \"How should I develop?\", \"What counters archers?\"", Muted);
     }
 
     private void BuildInputRow()
@@ -85,7 +85,7 @@ public sealed class AiCommanderPanel : MonoBehaviour
         GameObject box = hud.Panel(panel.transform, "Question", Vector2.zero, new Vector2(12, 12), new Vector2(362, 42), Vector2.zero);
         input = box.AddComponent<InputField>();
         Text text = hud.Label(box.transform, "", new Vector2(10, 0), new Vector2(342, 42), 15, Ink);
-        Text placeholder = hud.Label(box.transform, "Komutana sor…", new Vector2(10, 0), new Vector2(342, 42), 15, Muted);
+        Text placeholder = hud.Label(box.transform, "Ask the commander…", new Vector2(10, 0), new Vector2(342, 42), 15, Muted);
         placeholder.fontStyle = FontStyle.Italic;
         input.textComponent = text; input.placeholder = placeholder;
         input.characterLimit = 300; input.lineType = InputField.LineType.SingleLine;
@@ -98,7 +98,7 @@ public sealed class AiCommanderPanel : MonoBehaviour
         Button button = send.AddComponent<Button>();
         button.targetGraphic = send.GetComponent<Image>();
         button.onClick.AddListener(Send);
-        Text label = hud.Label(send.transform, "Gönder", Vector2.zero, new Vector2(86, 42), 15, Ink);
+        Text label = hud.Label(send.transform, "Send", Vector2.zero, new Vector2(86, 42), 15, Ink);
         label.alignment = TextAnchor.MiddleCenter;
     }
 
@@ -124,22 +124,26 @@ public sealed class AiCommanderPanel : MonoBehaviour
         if (waiting)
         {
             float elapsed = Time.unscaledTime - waitStarted;
-            status.text = "Düşünüyor" + new string('.', 1 + (int)(elapsed * 2f) % 3) + $" {elapsed:0} sn";
+            status.text = "Thinking" + new string('.', 1 + (int)(elapsed * 2f) % 3) + $" {elapsed:0} s";
             if (elapsed > ClientTimeoutSeconds)
             {
                 waiting = false;
-                AddBlock(new Color(0.6f, 0.15f, 0.12f, 0.35f), "Yanıt alınamadı (zaman aşımı). Tekrar dene.", Bad);
+                AddBlock(new Color(0.6f, 0.15f, 0.12f, 0.35f), "No answer received (timeout). Please try again.", Bad);
             }
         }
-        else status.text = bridge != null ? "Hazır" : "Oyuna bağlanınca kullanılabilir";
+        else if (bridge == null) status.text = "Available after joining a game";
+        else if (bridge.Object.HasStateAuthority && CommanderServiceLauncher.State != CommanderServiceLauncher.ServiceState.Running &&
+                 CommanderServiceLauncher.State != CommanderServiceLauncher.ServiceState.Unknown)
+            status.text = CommanderServiceLauncher.StatusText; // the Host runs the AI service locally
+        else status.text = "Ready";
     }
 
     private void Send()
     {
         string question = input.text.Trim();
         if (question.Length == 0) return;
-        if (bridge == null) { AddBlock(new Color(0.6f, 0.15f, 0.12f, 0.35f), "Önce bir oyuna bağlan (Host/Join).", Bad); return; }
-        if (waiting) { status.text = "Önceki soru yanıtlanıyor…"; return; }
+        if (bridge == null) { AddBlock(new Color(0.6f, 0.15f, 0.12f, 0.35f), "Start a game first (NEW GAME or MULTIPLAYER).", Bad); return; }
+        if (waiting) { status.text = "Still answering the previous question…"; return; }
         AddBlock(new Color(0.20f, 0.35f, 0.55f, 0.45f), question, Ink, TextAnchor.UpperRight);
         if (bridge.Ask(question)) { waiting = true; waitStarted = Time.unscaledTime; }
         input.text = "";
@@ -155,8 +159,8 @@ public sealed class AiCommanderPanel : MonoBehaviour
         if (response.tools_used != null && response.tools_used.Length > 0)
         {
             List<string> tools = new();
-            foreach (AiToolUse tool in response.tools_used) tools.Add(tool.ok ? tool.name : tool.name + " (hata)");
-            AddText(block, $"Araçlar: {string.Join(", ", tools)} · {response.latency_ms / 1000f:0.0} sn · {response.llm_calls} model çağrısı", 11, Muted);
+            foreach (AiToolUse tool in response.tools_used) tools.Add(tool.ok ? tool.name : tool.name + " (error)");
+            AddText(block, $"Tools: {string.Join(", ", tools)} · {response.latency_ms / 1000f:0.0} s · {response.llm_calls} model call(s)", 11, Muted);
         }
         if (response.has_plan) AddPlanCard(response);
         StartCoroutine(ScrollToBottom());
@@ -165,15 +169,15 @@ public sealed class AiCommanderPanel : MonoBehaviour
     private void AddPlanCard(AiAskResponse response)
     {
         AiPlanView plan = response.plan;
-        RectTransform card = AddBlock(new Color(0.85f, 0.70f, 0.30f, 0.14f), "ÖNERİLEN PLAN", Warn);
+        RectTransform card = AddBlock(new Color(0.85f, 0.70f, 0.30f, 0.14f), "SUGGESTED PLAN", Warn);
         AddText(card, plan.summary, 15, Ink);
         foreach (AiPlanActionView action in plan.actions)
         {
             AddText(card, $"• {Describe(action)}  —  {CostText(action.cost)}", 14, Ink);
             if (!string.IsNullOrEmpty(action.reason)) AddText(card, "   " + action.reason, 12, Muted);
         }
-        AddText(card, $"Toplam maliyet: {CostText(plan.total_cost)}", 13, Ink);
-        AddText(card, $"Güven: %{Mathf.RoundToInt(plan.confidence * 100)}{(plan.confidence_limited ? " (sınırlı)" : "")}", 13,
+        AddText(card, $"Total cost: {CostText(plan.total_cost)}", 13, Ink);
+        AddText(card, $"Confidence: {Mathf.RoundToInt(plan.confidence * 100)}%{(plan.confidence_limited ? " (limited)" : "")}", 13,
                 plan.confidence_limited ? Warn : Ink);
 
         PlanCard state = new PlanCard();
@@ -184,9 +188,9 @@ public sealed class AiCommanderPanel : MonoBehaviour
         rowLayout.spacing = 8; rowLayout.childControlWidth = true; rowLayout.childForceExpandWidth = true;
         rowLayout.childControlHeight = true; rowLayout.childForceExpandHeight = true;
         string planId = response.plan_id;
-        state.Buttons.Add(AddButton(row.transform, "Onayla", new Color(0.25f, 0.55f, 0.30f, 0.95f), () => Decide(planId, true)));
-        state.Buttons.Add(AddButton(row.transform, "Reddet", new Color(0.55f, 0.22f, 0.20f, 0.95f), () => Decide(planId, false)));
-        AddButton(row.transform, "Neden?", new Color(0.25f, 0.32f, 0.42f, 0.95f), () =>
+        state.Buttons.Add(AddButton(row.transform, "Approve", new Color(0.25f, 0.55f, 0.30f, 0.95f), () => Decide(planId, true)));
+        state.Buttons.Add(AddButton(row.transform, "Reject", new Color(0.55f, 0.22f, 0.20f, 0.95f), () => Decide(planId, false)));
+        AddButton(row.transform, "Why?", new Color(0.25f, 0.32f, 0.42f, 0.95f), () =>
         {
             state.Details.SetActive(!state.Details.activeSelf);
             StartCoroutine(ScrollToBottom());
@@ -196,9 +200,9 @@ public sealed class AiCommanderPanel : MonoBehaviour
         details.transform.SetParent(card, false);
         VerticalLayoutGroup detailLayout = details.GetComponent<VerticalLayoutGroup>();
         detailLayout.childControlHeight = true; detailLayout.childControlWidth = true; detailLayout.childForceExpandHeight = false;
-        AddText(details.transform, "Kanıt: " + (plan.evidence.Length > 0 ? string.Join(", ", plan.evidence) : "—"), 12, Muted);
-        AddText(details.transform, $"Plan durumu: {response.plan_status}. Onaylarsan Host planı GÜNCEL oyun durumuna göre " +
-                                   "yeniden doğrular ve normal oyun komutlarıyla uygular.", 12, Muted);
+        AddText(details.transform, "Evidence: " + (plan.evidence.Length > 0 ? string.Join(", ", plan.evidence) : "—"), 12, Muted);
+        AddText(details.transform, $"Plan status: {response.plan_status}. If you approve, the Host re-validates the plan against the CURRENT game state " +
+                                   "and executes it with the normal game commands.", 12, Muted);
         details.SetActive(false);
         state.Details = details;
         state.Result = AddText(card, "", 13, Muted);
@@ -211,7 +215,7 @@ public sealed class AiCommanderPanel : MonoBehaviour
         if (bridge == null || !cards.TryGetValue(planId, out PlanCard card)) return;
         foreach (Button button in card.Buttons) button.interactable = false;
         card.Result.gameObject.SetActive(true);
-        card.Result.text = approve ? "Host doğruluyor…" : "Reddediliyor…";
+        card.Result.text = approve ? "Host is validating…" : "Rejecting…";
         bridge.Decide(planId, approve);
     }
 
@@ -219,7 +223,7 @@ public sealed class AiCommanderPanel : MonoBehaviour
     {
         if (!cards.TryGetValue(result.plan_id ?? "", out PlanCard card)) return;
         card.Result.gameObject.SetActive(true);
-        card.Result.text = (result.approved ? (result.executed ? "Uygulandı: " : "Uygulanamadı: ") : "Reddedildi: ")
+        card.Result.text = (result.approved ? (result.executed ? "Executed: " : "Could not execute: ") : "Rejected: ")
                            + string.Join(" ", result.messages ?? new string[0]);
         card.Result.color = result.approved ? (result.executed ? Good : Bad) : Muted;
         StartCoroutine(ScrollToBottom());
@@ -227,20 +231,20 @@ public sealed class AiCommanderPanel : MonoBehaviour
 
     private static string Describe(AiPlanActionView action) => action.action_type switch
     {
-        "TRAIN_UNIT" => $"{action.count} × {action.unit_type} eğit",
-        "BUILD" => $"{action.count} × House inşa et",
-        "RESEARCH" => $"Kaleyi {action.target_level}. seviyeye yükselt",
+        "TRAIN_UNIT" => $"Train {action.count} × {action.unit_type}",
+        "BUILD" => $"Build {action.count} × House",
+        "RESEARCH" => $"Upgrade Stronghold to level {action.target_level}",
         _ => action.action_type
     };
 
     private static string CostText(AiResourceAmounts cost)
     {
         List<string> parts = new();
-        if (cost.wood > 0) parts.Add($"{cost.wood} odun");
-        if (cost.stone > 0) parts.Add($"{cost.stone} taş");
-        if (cost.gold > 0) parts.Add($"{cost.gold} altın");
-        if (cost.food > 0) parts.Add($"{cost.food} yiyecek");
-        return parts.Count > 0 ? string.Join(", ", parts) : "ücretsiz";
+        if (cost.wood > 0) parts.Add($"{cost.wood} wood");
+        if (cost.stone > 0) parts.Add($"{cost.stone} stone");
+        if (cost.gold > 0) parts.Add($"{cost.gold} gold");
+        if (cost.food > 0) parts.Add($"{cost.food} food");
+        return parts.Count > 0 ? string.Join(", ", parts) : "free";
     }
 
     // ---------- small UI builders ----------

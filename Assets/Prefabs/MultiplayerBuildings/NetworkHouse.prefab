@@ -74,6 +74,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkUnitState
   _Health: 0
+  _MaxHealth: 0
 --- !u!114 &390214711210639490
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,7 +118,13 @@ MonoBehaviour:
   populationCapacityBonus: 5
   costType: 0
   buildCost: 100
+  extraCost:
+    wood: 0
+    stone: 0
+    gold: 0
+    food: 0
   buildTime: 10
+  footprintHalfSize: {x: 2.2, y: 2.2}
   isBuilt: 0
   constructionStarted: 0
 --- !u!114 &910000000000000001

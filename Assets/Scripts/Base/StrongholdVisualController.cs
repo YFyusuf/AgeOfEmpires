@@ -52,4 +52,13 @@ public sealed class StrongholdVisualController : MonoBehaviour
 
         return true;
     }
+
+    // Shows only the buildings that are still standing. Level 1 is the last one to fall.
+    public void ShowStanding(int level, int standing)
+    {
+        if (!CanActivateLevel(level)) return;
+        level1Building.SetActive(standing >= 1);
+        if (level2Additions != null) level2Additions.SetActive(level >= 2 && standing >= 2);
+        if (level3Additions != null) level3Additions.SetActive(level >= 3 && standing >= 3);
+    }
 }

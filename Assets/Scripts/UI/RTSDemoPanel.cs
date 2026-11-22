@@ -52,7 +52,7 @@ public sealed class RTSDemoPanel : MonoBehaviour
         capacityButton = ButtonAt(panel.transform, "Apply capacity", new Vector2(235, -508), new Vector2(165, 32), "Apply Capacity", ApplyCapacity, out _);
         statusText = hud.Label(panel.transform, "Values affect this session only.", new Vector2(20, -558), new Vector2(380, 66), 14, new Color(0.66f, 0.79f, 0.94f));
         statusText.verticalOverflow = VerticalWrapMode.Truncate;
-        toggle = hud.Panel(root, "Toggle demo", new Vector2(0, 0.5f), new Vector2(24, 350), new Vector2(106, 36), new Vector2(0, 0.5f));
+        toggle = hud.Panel(root, "Toggle demo", new Vector2(0, 0.5f), new Vector2(64, 400), new Vector2(106, 36), new Vector2(0, 0.5f));
         Button toggleButton = toggle.AddComponent<Button>(); toggleButton.targetGraphic = toggle.GetComponent<Image>();
         Text label = hud.Label(toggle.transform, "DEMO", Vector2.zero, new Vector2(106, 36), 15, ink); label.alignment = TextAnchor.MiddleCenter;
         toggleButton.onClick.AddListener(() => { open = !open; panel.SetActive(open && controls.CanUse); });
@@ -88,7 +88,7 @@ public sealed class RTSDemoPanel : MonoBehaviour
         float scale = root.GetComponent<Canvas>().scaleFactor;
         float x = Mathf.Max(24, 240f / Mathf.Max(0.1f, scale));
         panel.GetComponent<RectTransform>().anchoredPosition = new Vector2(x, 0);
-        toggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(x, 350);
+        toggle.GetComponent<RectTransform>().anchoredPosition = new Vector2(x + 40f, 400f); // slightly above/right of the panel
         if (!allowed) return;
         PlayerRef[] players = controls.Targets;
         if (Array.IndexOf(players, target) < 0) target = players.Length > 0 ? players[0] : PlayerRef.None;

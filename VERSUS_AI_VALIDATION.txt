@@ -1,0 +1,28 @@
+PASS Build menu catalog has House, Stable, Catapult Tower and Farm
+PASS Every buildable building grants +5 population
+PASS All units can fight; Soldiers hit hardest (32 vs worker 6)
+PASS Cavalry prefab exists with more health than a Soldier
+PASS NEW GAME starts a single-player session with a computer opponent
+PASS Computer opponent gets its own base and economy
+PASS Computer opponent controller is running
+PASS Stronghold is tougher (3000 HP per building, now 3000)
+INFO Fog player: base (165.52, 1.56, 158.37), nodes 300, visible 0, nearest node 64 m, stronghold sight 30, owned 10, base visible True
+INFO   Town Center at (177.52, 3.72, 166.37), bounds (11.60, 13.39, 8.12), provider False (0.00, 0.00, 0.00), visible True
+INFO Fog bot: base (57.72, 0.00, 55.87), nodes 300, visible 0, nearest node 67 m, stronghold sight 30, owned 11, base visible True
+INFO   Town Center at (69.72, 3.55, 63.87), bounds (11.60, 13.39, 8.12), provider False (0.00, 0.00, 0.00), visible True
+PASS Builder starts a Stable from the build menu option
+PASS Stable charges its multi-resource price (200 Wood · 75 Gold)
+PASS A second building on the same spot is rejected: Stable does not fit there. Choose an open spot.
+PASS Completed Farm adds +5 population capacity
+PASS Farm produces Food over time
+PASS Catapult Tower hurls boulders at enemies in range
+PASS Builder walks to the Stable site and finishes construction
+PASS Stable trains Cavalry
+PASS Cavalry appears and is counted in the army panel
+INFO Bot after 75s: pop 33/35, workers 15, builders 3, soldiers 9, archers 4, cavalry 0, gathering 15, buildings 6
+PASS Computer opponent sends its workers to gather
+PASS Computer opponent trains new units
+PASS Computer opponent constructs buildings
+INFO Bot after 175s: military 40, closest to my base 32 m, my Stronghold 3000/3000
+PASS Computer opponent builds an army
+PASS Computer opponent sends an attack wave towards the player

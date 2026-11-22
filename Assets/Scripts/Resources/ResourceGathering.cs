@@ -18,6 +18,7 @@ public class ResourceGathering : MonoBehaviour
     private Vector3 lastProgressPosition;
     private bool HasAuthority => networkObject == null || (networkObject.IsValid && networkObject.HasStateAuthority);
     public bool IsGathering => targetResource != null;
+    public ResourceNode Target => targetResource;
     private void Awake()
     {
         movement = GetComponent<UnitMovement>();
@@ -81,6 +82,13 @@ public class ResourceGathering : MonoBehaviour
             if (ResourceManager.Instance == null) return;
             collected = resource.Gather(gatherAmount);
             if (collected > 0) ResourceManager.Instance.AddResource(type, collected);
+        }
+        if (collected > 0)
+        {
+            // Host-side tick; the RPC lets every player hear it (each filters by their own fog).
+            NetworkUnitState state = GetComponent<NetworkUnitState>();
+            if (state != null) state.PlayGather(type);
+            else GameAudio.PlayGather(type, transform.position, gameObject);
         }
         if (collected == 0)
         { Debug.LogWarning("Harvest rejected: resource exhausted or owner economy unavailable.", this); CancelGathering(); }

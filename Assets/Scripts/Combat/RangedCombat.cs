@@ -13,7 +13,10 @@ public class RangedCombat : MonoBehaviour
     [SerializeField] private float arrowSpawnHeight = 1.5f;
     [SerializeField] private float aimDuration = 0.4f;
 
-    public float Range => attackRange;
+    private float rangeBonus;
+    public float Range => attackRange + rangeBonus;
+    // Extra reach granted by the current position (e.g. shooting from an archer tower).
+    public void SetRangeBonus(float bonus) => rangeBonus = Mathf.Max(0f, bonus);
     public bool IsAiming { get; private set; }
     private NetworkObject networkObject;
     private UnitTeam myTeam;
@@ -41,7 +44,7 @@ public class RangedCombat : MonoBehaviour
 
         float distance = CombatGeometry.DistanceTo(transform.position, target);
 
-        if (distance > attackRange || Time.time < nextAttackTime)
+        if (distance > Range || Time.time < nextAttackTime)
             return;
 
         StartCoroutine(ShootArrow(target));
@@ -60,7 +63,11 @@ public class RangedCombat : MonoBehaviour
         if (target == null || arrowPrefab == null) return;
         GameObject arrow = Instantiate(arrowPrefab, position, Quaternion.identity);
         ArrowProjectile projectile = arrow.GetComponent<ArrowProjectile>();
-        if (projectile != null) projectile.Initialize(target, 0, true);
+        if (projectile != null)
+        {
+            projectile.Initialize(target, 0, true);
+            GameAudio.Play(GameSound.BowShot, position, gameObject);
+        }
         else Destroy(arrow);
     }
 
@@ -69,7 +76,7 @@ public class RangedCombat : MonoBehaviour
         isAttacking = true;
         IsAiming = true;
 
-        // Düşmana dön
+        // Face the enemy
         Vector3 direction =
             target.transform.position - transform.position;
 
@@ -78,11 +85,11 @@ public class RangedCombat : MonoBehaviour
         if (direction.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(direction);
 
-        // Yayı kaldır
+        // Raise the bow
         if (archerAim != null)
             archerAim.SetAiming(true);
 
-        // Kolun kalkmasını bekle
+        // Wait for the arm to come up
         yield return new WaitForSeconds(aimDuration);
 
         if (target != null && target.CurrentHealth > 0)
@@ -91,7 +98,7 @@ public class RangedCombat : MonoBehaviour
 
             float distance = CombatGeometry.DistanceTo(transform.position, target);
 
-            if (myTeam.IsEnemy(targetTeam) && distance <= attackRange && RTSFogOfWar.CanSee(gameObject, target.gameObject))
+            if (myTeam.IsEnemy(targetTeam) && distance <= Range && RTSFogOfWar.CanSee(gameObject, target.gameObject))
             {
                 Vector3 spawnPosition =
                     transform.position + Vector3.up * arrowSpawnHeight;
@@ -109,12 +116,13 @@ public class RangedCombat : MonoBehaviour
                 {
                     projectile.Initialize(target, attackDamage, false, gameObject);
                     GetComponent<NetworkUnitState>()?.PlayArrow(target, spawnPosition);
-                    Debug.Log($"{gameObject.name} ok fırlattı!");
+                    GameAudio.Play(GameSound.BowShot, spawnPosition, gameObject);
+                    Debug.Log($"{gameObject.name} shot an arrow.");
                 }
                 else
                 {
                     Debug.LogError(
-                        "Arrow prefab üzerinde ArrowProjectile bulunamadı!"
+                        "Arrow prefab has no ArrowProjectile component."
                     );
                     Destroy(arrow);
                 }
@@ -122,7 +130,7 @@ public class RangedCombat : MonoBehaviour
         }
 
         IsAiming = false;
-        // Yayı indir
+        // Lower the bow
         if (archerAim != null)
             archerAim.SetAiming(false);
 

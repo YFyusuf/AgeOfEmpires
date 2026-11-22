@@ -73,6 +73,8 @@ public sealed class NetworkBuildingProduction : NetworkBehaviour
         foreach (UnitData unit in production.AvailableUnits)
             if (unit == option.unitData) allowed = true;
         if (!allowed) return "Unit is not available at this building.";
+        Building building = GetComponent<Building>();
+        if (building != null && !building.isBuilt) return "This building is still under construction.";
         if (!NetworkSpawnPosition.IsFinite(position)) return "Invalid spawn location.";
         if (!RTSFogOfWar.CanSee(Runner, Object.InputAuthority, position)) return "Choose a visible production location.";
         Vector3 delta = position - transform.position;

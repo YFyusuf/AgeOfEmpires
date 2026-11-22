@@ -1,0 +1,11 @@
+PASS Main menu shows a MULTIPLAYER button
+PASS Buttons are stacked NEW GAME / MULTIPLAYER / SETTINGS / QUIT
+PASS NEW GAME opens the vs-computer screen (difficulty + start)
+PASS MULTIPLAYER opens the room screen
+PASS Room screen suggests a room name
+INFO Room list status: No open rooms yet. Create one! (connected to Photon lobby)
+PASS Room list browser is running
+PASS Room names are cleaned before use
+INFO Host start took 3,1 s, status: Room created
+PASS CREATE ROOM hosts a visible Photon room "zz-test-e88b50" and waits for the opponent
+PASS Joining a room that doesn't exist shows: Room "zz-missing-698264" was not found.

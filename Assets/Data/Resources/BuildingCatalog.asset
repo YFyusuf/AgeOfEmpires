@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99f4917f4d0387246a3f36ef727d47af, type: 3}
+  m_Name: BuildingCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingCatalog
+  options:
+  - id: house
+    displayName: House
+    role: Shelter for your people. Cheapest way to raise the population limit.
+    prefab: {fileID: 910000000000000001, guid: 328650cf41dd4ba4bfb2dd77e3866412, type: 3}
+    accent: {r: 0.83, g: 0.73, b: 0.49, a: 1}
+  - id: stable
+    displayName: Stable
+    role: 'Trains Cavalry: fast, tough riders for raids and flanking.'
+    prefab: {fileID: 4546259200115849165, guid: 93fff6d10629e2c4db68b0043cb2625d, type: 3}
+    accent: {r: 0.62, g: 0.45, b: 0.3, a: 1}
+  - id: catapult_tower
+    displayName: Catapult Tower
+    role: Defense. Hurls boulders at enemies in range; double damage to buildings.
+    prefab: {fileID: 1255613255268403046, guid: 18af4e5232165e040b16841d66beb011, type: 3}
+    accent: {r: 0.85, g: 0.42, b: 0.32, a: 1}
+  - id: farm
+    displayName: Farm
+    role: 'Economy. Grows Food on its own: +72 Food per minute.'
+    prefab: {fileID: 3803002401660288485, guid: c421dab33ab0f6849ad16bfa5fab9189, type: 3}
+    accent: {r: 0.56, g: 0.78, b: 0.42, a: 1}

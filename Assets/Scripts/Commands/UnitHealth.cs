@@ -1,4 +1,3 @@
-
 using System;
 using UnityEngine;
 using Fusion;
@@ -10,6 +9,7 @@ public class UnitHealth : MonoBehaviour
     private int currentHealth;
     private NetworkObject networkObject;
     private bool structure;
+    private IDamageRedirect damageRedirect;
 
     public int MaxHealth => maxHealth;
     public int CurrentHealth => currentHealth;
@@ -18,10 +18,13 @@ public class UnitHealth : MonoBehaviour
 
     public event Action<int, int> OnHealthChanged;
 
+    private bool HasAuthority => networkObject == null || (networkObject.IsValid && networkObject.HasStateAuthority);
+
     private void Awake()
     {
         networkObject = GetComponent<NetworkObject>();
         structure = GetComponent<UnitSelection>() == null;
+        damageRedirect = GetComponent<IDamageRedirect>();
         maxHealth = Mathf.Max(1, maxHealth);
         currentHealth = maxHealth;
     }
@@ -30,6 +33,10 @@ public class UnitHealth : MonoBehaviour
     {
         if (networkObject != null && (!networkObject.IsValid || !networkObject.HasStateAuthority)) return;
         if (damage <= 0 || currentHealth <= 0)
+            return;
+
+        // e.g. an archer tower passes the hit on to the archers garrisoned inside it.
+        if (damageRedirect != null && damageRedirect.TryAbsorb(damage))
             return;
 
         currentHealth = Mathf.Max(
@@ -55,18 +62,44 @@ public class UnitHealth : MonoBehaviour
         TakeDamage(25);
     }
 
-    public void ApplyNetworkHealth(int value)
+    // Host-side: changes the maximum (e.g. a Stronghold level adds a building). healBy restores the new part.
+    public void SetMaximum(int newMaximum, int healBy)
+    {
+        if (!HasAuthority || currentHealth <= 0) return;
+        maxHealth = Mathf.Max(1, newMaximum);
+        currentHealth = Mathf.Clamp(currentHealth + Mathf.Max(0, healBy), 0, maxHealth);
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    // Host-side: health owned by another model (e.g. a tower = sum of its garrison). Never kills by itself;
+    // the owner of the pool decides when the object is removed.
+    public void SetPool(int current, int maximum)
+    {
+        if (!HasAuthority) return;
+        maximum = Mathf.Max(1, maximum);
+        current = Mathf.Clamp(current, 0, maximum);
+        if (current == currentHealth && maximum == maxHealth) return;
+        maxHealth = maximum;
+        currentHealth = current;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    public void ApplyNetworkHealth(int value) => ApplyNetworkHealth(value, maxHealth);
+
+    public void ApplyNetworkHealth(int value, int maximum)
     {
         if (networkObject == null || !networkObject.IsValid || networkObject.HasStateAuthority) return;
-        value = Mathf.Clamp(value, 0, maxHealth);
-        if (currentHealth == value) return;
+        maximum = Mathf.Max(1, maximum);
+        value = Mathf.Clamp(value, 0, maximum);
+        if (currentHealth == value && maxHealth == maximum) return;
         currentHealth = value;
+        maxHealth = maximum;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     private void Die()
     {
-        Debug.Log($"{gameObject.name} öldü!");
+        Debug.Log($"{gameObject.name} died.");
         GetComponent<ResourceGathering>()?.CancelGathering();
         GetComponent<AttackTarget>()?.CancelAttack();
         GetComponent<RangedCombat>()?.CancelAttack();

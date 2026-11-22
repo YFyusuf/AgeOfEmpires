@@ -35,6 +35,7 @@ public class AttackTarget : MonoBehaviour
 
     public void SetTarget(UnitHealth newTarget)
     {
+        newTarget = CombatTargeting.Resolve(newTarget); // a garrisoned archer is attacked through its tower
         if (!HasAuthority || newTarget == null || newTarget.CurrentHealth <= 0)
             return;
 
@@ -49,7 +50,7 @@ public class AttackTarget : MonoBehaviour
         pursuing = true;
         nextUpdateTime = 0f;
 
-        Debug.Log($"{gameObject.name} hedef aldı: {target.name}");
+        Debug.Log($"{gameObject.name} targeted: {target.name}");
     }
 
     public void CancelAttack()
@@ -63,6 +64,9 @@ public class AttackTarget : MonoBehaviour
     private void Update()
     {
         if (!HasAuthority) return;
+        // Nothing to do (also lets other systems, e.g. a tower volley, use this unit's bow without being cancelled).
+        if (target == null && !pursuing) return;
+        if (target != null) target = CombatTargeting.Resolve(target); // the target may have entered a tower
         if (target == null || target.CurrentHealth <= 0 || !myTeam.IsEnemy(target.GetComponent<UnitTeam>()) ||
             !RTSFogOfWar.CanSee(gameObject, target.gameObject) || (GetComponent<NetworkUnitMovement>() != null && !GetComponent<NetworkUnitMovement>().CanPursue(target)))
         { if (target != null) movement.Stop(); CancelAttack(); return; }

@@ -4,23 +4,24 @@ using UnityEngine;
 public class AttackCommand : IUnitCommand
 {
     private readonly UnitMovement movement;
-    private readonly UnitCombat combat;
     private readonly UnitHealth target;
+
+    public AttackCommand(UnitMovement movement, UnitHealth target)
+    {
+        this.movement = movement;
+        this.target = target;
+    }
 
     public AttackCommand(
         UnitMovement movement,
         UnitCombat combat,
-        UnitHealth target)
+        UnitHealth target) : this(movement, target)
     {
-        this.movement = movement;
-        this.combat = combat;
-        this.target = target;
     }
 
     public void Execute()
     {
         if (movement == null ||
-            combat == null ||
             target == null)
             return;
 
@@ -30,7 +31,7 @@ public class AttackCommand : IUnitCommand
         if (attackTarget == null)
         {
             Debug.LogWarning(
-                $"{movement.gameObject.name} üzerinde AttackTarget bulunamadı!"
+                $"{movement.gameObject.name} has no AttackTarget component."
             );
             return;
         }

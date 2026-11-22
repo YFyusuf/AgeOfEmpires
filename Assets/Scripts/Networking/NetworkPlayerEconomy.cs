@@ -116,6 +116,17 @@ public sealed class NetworkPlayerEconomy : NetworkBehaviour
         return true;
     }
 
+    // Host: gives back a full multi-resource price (failed placement, destroyed construction site...).
+    public bool RefundResources(ResourceCost cost)
+    {
+        if (!HasServerAuthority() || !cost.IsValid || !wallet.TryAdd(cost)) return false;
+        SynchronizeResources();
+        return true;
+    }
+
+    // Host: steady income (e.g. a Farm). Same path as gathering.
+    public bool AddIncome(ResourceCost income) => RefundResources(income);
+
     public bool InitializeStartingPopulation(int unitCount)
     {
         if (!HasServerAuthority())
