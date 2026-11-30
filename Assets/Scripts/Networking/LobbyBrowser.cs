@@ -9,11 +9,14 @@ using UnityEngine;
 public sealed class LobbyBrowser : MonoBehaviour
 {
     private NetworkRunner runner;
+    private NetworkEvents events;
     private bool joining;
     private readonly List<SessionInfo> sessions = new();
 
     public IReadOnlyList<SessionInfo> Sessions => sessions;
     public bool IsConnected { get; private set; }
+    // True once Photon has sent at least one room list. Until then an empty list means "unknown", not "no rooms".
+    public bool HasReceivedList { get; private set; }
     public string Status { get; private set; } = "";
     public event Action Changed;
 
@@ -30,25 +33,36 @@ public sealed class LobbyBrowser : MonoBehaviour
     {
         if (runner != null || joining) return;
         joining = true;
+        HasReceivedList = false;
         Status = "Searching for open rooms…";
         Changed?.Invoke();
-        runner = gameObject.AddComponent<NetworkRunner>();
-        NetworkEvents events = gameObject.AddComponent<NetworkEvents>();
+
+        // Register the room-list callback explicitly. A runner that only joins the lobby (never StartGame)
+        // is not guaranteed to pick up callback components on its GameObject by itself; without this
+        // OnSessionListUpdated never fired, so rooms created by a Host never appeared on the client.
+        events = gameObject.GetComponent<NetworkEvents>();
+        if (events == null) events = gameObject.AddComponent<NetworkEvents>();
         events.OnSessionListUpdate ??= new NetworkEvents.SessionListUpdateEvent();
-        events.OnSessionListUpdate.AddListener((_, list) =>
-        {
-            sessions.Clear();
-            foreach (SessionInfo session in list)
-                if (session.IsValid && session.IsOpen && session.IsVisible && session.PlayerCount < session.MaxPlayers)
-                    sessions.Add(session);
-            Status = sessions.Count == 0 ? "No open rooms yet. Create one!" : $"{sessions.Count} open room(s)";
-            Changed?.Invoke();
-        });
+        events.OnSessionListUpdate.RemoveListener(OnSessionListUpdated);
+        events.OnSessionListUpdate.AddListener(OnSessionListUpdated);
+        runner = gameObject.AddComponent<NetworkRunner>();
+        runner.AddCallbacks(events);
+
         try
         {
             StartGameResult result = await runner.JoinSessionLobby(SessionLobby.ClientServer, null, null, MatchSettings.PhotonSettings());
             IsConnected = result.Ok;
-            Status = result.Ok ? "No open rooms yet. Create one!" : $"Room list unavailable ({result.ShutdownReason}). You can still join by name.";
+            if (result.Ok)
+            {
+                Debug.Log($"[Lobby] Joined the room list (region {MatchSettings.PhotonRegion}).");
+                // The first room list can arrive before this await returns: keep its result instead of resetting.
+                Status = StatusFromList();
+            }
+            else
+            {
+                Debug.LogWarning($"[Lobby] Joining the room list failed: {result.ShutdownReason} {result.ErrorMessage}");
+                Status = $"Room list unavailable ({result.ShutdownReason}). You can still join by name.";
+            }
         }
         catch (Exception exception)
         {
@@ -62,12 +76,28 @@ public sealed class LobbyBrowser : MonoBehaviour
         }
     }
 
+    private void OnSessionListUpdated(NetworkRunner _, List<SessionInfo> list)
+    {
+        sessions.Clear();
+        foreach (SessionInfo session in list)
+            if (session.IsValid && session.IsOpen && session.IsVisible && session.PlayerCount < session.MaxPlayers)
+                sessions.Add(session);
+        HasReceivedList = true;
+        Debug.Log($"[Lobby] Room list update: {list.Count} room(s) from Photon, {sessions.Count} joinable.");
+        Status = StatusFromList();
+        Changed?.Invoke();
+    }
+
+    private string StatusFromList() =>
+        sessions.Count == 0 ? "No open rooms yet. Create one!" : $"{sessions.Count} open room(s)";
+
     // Must complete before the world scene starts its own Photon connection.
     public async Task StopAsync()
     {
         NetworkRunner current = runner;
         runner = null;
         IsConnected = false;
+        HasReceivedList = false;
         sessions.Clear();
         if (current == null) return;
         // Always shut down: a runner that only joined the lobby reports IsRunning == false, and leaving it
@@ -75,8 +105,8 @@ public sealed class LobbyBrowser : MonoBehaviour
         try { await current.Shutdown(); }
         catch (Exception exception) { Debug.LogException(exception); }
         if (current != null) Destroy(current);
-        NetworkEvents events = GetComponent<NetworkEvents>();
         if (events != null) Destroy(events);
+        events = null;
     }
 
     private void OnDestroy()

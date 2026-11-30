@@ -123,19 +123,32 @@ public sealed class CommanderServiceLauncher : MonoBehaviour
     {
         try
         {
-            return Process.Start(new ProcessStartInfo(file, arguments)
+            Process process = Process.Start(new ProcessStartInfo(file, arguments)
             {
                 WorkingDirectory = workingDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden
             });
+            LowerPriority(process);
+            return process;
         }
         catch (Exception exception)
         {
             Debug.Log($"Could not start {file}: {exception.Message}");
             return null;
         }
+    }
+
+    // The service starts while the player sits in the main menu: the RAG index build, then loading the
+    // Ollama model (several GB from disk into memory). At normal priority this competed with the game and made
+    // the menu stutter. Below-normal keeps it in the background; processes it starts later (Ollama's model
+    // runner, python under cmd.exe) inherit the lower priority on Windows.
+    private static void LowerPriority(Process process)
+    {
+        if (process == null) return;
+        try { process.PriorityClass = ProcessPriorityClass.BelowNormal; }
+        catch (Exception exception) { Debug.Log($"Could not lower priority of {process.StartInfo.FileName}: {exception.Message}"); }
     }
 
     private static string FindServiceFolder()

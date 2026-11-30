@@ -27,11 +27,14 @@ public class MainMenuController : MonoBehaviour
     private AiDifficulty difficulty = AiDifficulty.Normal;
     private LobbyBrowser lobby;
     private bool loading;
+    private int previousVSync;
+    private int previousFrameRate;
 
     private void Start()
     {
         MusicCredits.Show();
         Time.timeScale = 1f;
+        CapMenuFrameRate();
         AddMultiplayerButton();
         BuildScreens();
         StartCoroutine(CommandLineShortcut());
@@ -52,6 +55,18 @@ public class MainMenuController : MonoBehaviour
             yield return new WaitForSecondsRealtime(0.5f);
         Debug.Log($"[Menu] -rts-join {join}: room listed = {lobby.TryFindOpenRoom(join, out _)}");
         JoinRoom(join);
+    }
+
+    // The menu draws almost nothing, and both quality levels have VSync off with no frame cap, so it ran at
+    // hundreds/thousands of FPS: GPU and one CPU core pinned at 100%, uneven frame pacing (felt as stutter),
+    // and less headroom for the AI service that starts in the background at the same time.
+    // Restored in OnDestroy so the match keeps the project's own settings.
+    private void CapMenuFrameRate()
+    {
+        previousVSync = QualitySettings.vSyncCount;
+        previousFrameRate = Application.targetFrameRate;
+        QualitySettings.vSyncCount = 1;      // follow the monitor refresh rate
+        Application.targetFrameRate = 60;    // fallback when the driver forces VSync off
     }
 
     private static string Argument(string name)
@@ -113,7 +128,8 @@ public class MainMenuController : MonoBehaviour
         if (room.Length == 0) { lobbyStatus.text = "Type the room name your friend created."; return; }
         // With the room list available, check it first: a failed Photon join leaves the connection unusable
         // for the rest of the session, so don't even try when the room is known not to be open.
-        if (lobby != null && lobby.IsConnected)
+        // Only trust the list once Photon has actually sent one; before that, let "join by name" try anyway.
+        if (lobby != null && lobby.IsConnected && lobby.HasReceivedList)
         {
             if (!lobby.TryFindOpenRoom(room, out string exact))
             {
@@ -252,5 +268,7 @@ public class MainMenuController : MonoBehaviour
     private void OnDestroy()
     {
         if (lobby != null) lobby.Changed -= RefreshRooms;
+        QualitySettings.vSyncCount = previousVSync;
+        Application.targetFrameRate = previousFrameRate;
     }
 }
